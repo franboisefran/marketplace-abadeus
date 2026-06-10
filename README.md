@@ -1,27 +1,3 @@
-### Backend
-
-- **Node.js & Express**
-  
-- **Prisma ORM (v7)**
-  
-- **PostgreSQL**
-  
-- **Zod**
-  
-- **Helmet**
-  
-- **JWT (JSON Web Token)**
-  
-- **Bcryptjs**
-
-### Frontend
-
-- **React**
-  
-- **Axios**
-  
-- **React Router**
-
 ### Pré-requisitos
 
 - Node.js (v20 ou superior recomendado)
@@ -30,27 +6,49 @@
   
 - Git
 
-### 1. Clonar o repositório
+### Backend
 
+*Node.js & Express*
+  
+*Prisma ORM (v7)*
+  
+*PostgreSQL*
+  
+*Zod*
+  
+*Helmet*
+  
+*JWT (JSON Web Token)*
+  
+*Bcryptjs*
+
+### Frontend
+
+*React*
+  
+*Axios*
+  
+*React Router*
+
+
+# 1. Clonar o repositório
 
 git clone https://github.com/seu-usuario/marketplace-abadeus.git
 
 cd marketplace-abadeus
 
-### 2. Config backend
+# 2. Config backend
 
 
 cd backend
 
 npm install
 
+  Crie um arquivo .env na pasta backend com:
 
-# Crie um arquivo .env na pasta backend com:
+  DATABASE_URL="postgresql://usuario:senha@localhost:5432/nome_do_banco"
 
-# DATABASE_URL="postgresql://usuario:senha@localhost:5432/nome_do_banco"
-
-# JWT_SECRET="sua_chave_secreta_aqui"
-
+  JWT_SECRET="sua_chave_secreta_aqui"
 
 npx prisma generate
 
