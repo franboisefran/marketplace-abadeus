@@ -31,14 +31,13 @@
 *React Router*
 
 
-# 1. Clonar o repositório
+### 1. Clonar o repositório
 
 git clone https://github.com/seu-usuario/marketplace-abadeus.git
 
 cd marketplace-abadeus
 
-# 2. Config backend
-
+### 2. Config backend
 
 cd backend
 
