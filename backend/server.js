@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
@@ -5,33 +6,25 @@ const routes = require('./src/routes');
 
 const app = express();
 
-// ==========================================
-// Só aceita requisições vindas do React local
-// ==========================================
 app.use(cors({
-  origin: 'http://localhost:5173',
+  origin: process.env.FRONTEND_URL,
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   credentials: true
 }));
 
-// ==========================================
-// Limita cada IP a 100 chamadas a cada 15 minutos
-// ==========================================
-const limitador = rateLimit({
+
+const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, 
   max: 100, 
-  message: { erro: 'Muitas tentativas de acesso. Tente novamente mais tarde!' }
+  message: { error: 'Muitas tentativas de acesso. Tente novamente mais tarde!' }
 });
-app.use(limitador);
+app.use(limiter);
 
 app.use(express.json());
 
-// ==========================================
-// CONEXÃO COM AS ROTAS
-// ==========================================
-app.use('/', routes);
+app.use('/api', routes);
 
-const PORTA = 3000;
-app.listen(PORTA, () => {
-  console.log(`Servidor rodando blindado na porta ${PORTA}`);
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`🚀 Servidor rodando blindado na porta ${PORT}`);
 });
