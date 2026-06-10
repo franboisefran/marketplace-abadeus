@@ -25,9 +25,9 @@ Git
 2. Configurando o Backend
   cd backend
   npm install
-  # Crie um arquivo .env na pasta backend com:
-  # DATABASE_URL="postgresql://usuario:senha@localhost:5432/nome_do_banco"
-  # JWT_SECRET="sua_chave_secreta_aqui"
+  Crie um arquivo .env na pasta backend com:
+  DATABASE_URL="postgresql://usuario:senha@localhost:5432/nome_do_banco"
+  JWT_SECRET="sua_chave_secreta_aqui"
   npx prisma generate
   npx prisma db push
   npx nodemon server.js
