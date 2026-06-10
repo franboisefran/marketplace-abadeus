@@ -64,6 +64,7 @@ npm install
 
 npm run dev
 
+-------------------------------------------------------------------------------------
 
 Validação de Entradas: Utilização de Zod para validar todos os dados que chegam à API
 
