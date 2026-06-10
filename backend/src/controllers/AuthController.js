@@ -14,7 +14,7 @@ const AuthController = {
 
   async register(req, res) {
     try {
-      const { name, email, password } = req.body;
+      const { name, email, password, role } = req.body;
 
       const userExists = await prisma.user.findUnique({ where: { email } });
       if (userExists) {
