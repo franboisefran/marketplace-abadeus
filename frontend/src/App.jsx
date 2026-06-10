@@ -1,20 +1,31 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import Login from './pages/Login'
-import Cadastro from './pages/Cadastro'
-import './App.css'
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import Login from './pages/Login';
+import Register from './pages/Register'; 
+import Dashboard from './pages/Dashboard'; 
+import './App.css';
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Quando a URL for apenas "/", carrega o Login */}
-        <Route path="/" element={<Login />} />
-        
-        {/* Quando a URL for "/cadastro", carrega o Cadastro */}
-        <Route path="/cadastro" element={<Cadastro />} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          
+          <Route 
+            path="/dashboard" 
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            } 
+          />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;

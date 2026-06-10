@@ -1,35 +1,110 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
+import logoMarca from '../assets/logo-abadeus.png';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 
 function Login() {
-  const [email, setEmail] = useState('')
-  const [senha, setSenha] = useState('')
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState(''); 
+  const [isLoading, setIsLoading] = useState(false); 
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  
+  const { login } = useAuth(); 
+  const navigate = useNavigate(); 
 
-  const fazerLogin = (evento) => {
-    evento.preventDefault()
-    alert(`Tentando fazer login com: ${email}`)
-  }
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setError('');
+    setIsLoading(true);
+    
+    try {
+      await login(email, password, rememberMe);
+      navigate('/dashboard');
+    } catch (axiosError) {
+      const errorMessage = axiosError.response?.data?.error || "E-mail ou senha incorretos";
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="container">
-      <h1>Marketplace ABADEUS</h1>
-      <div className="form-cadastro">
-        <h2>Acessar o painel</h2>
-        <form onSubmit={fazerLogin}>
-          <div>
-            <input type="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} required />
+      <div className="auth-form">
+        
+        <div className="logo-wrapper">
+          <img src={logoMarca} alt="Logo" />
+        </div>
+
+        <h2 className="form-title">Faça login no Marketplace</h2>
+
+        <form onSubmit={handleLogin} noValidate>
+          <div className="input-group">
+            <label>E-mail<span className="text-red">*</span></label>
+            <input 
+              type="email" 
+              placeholder="seuemail@email.com" 
+              value={email} 
+              onChange={(e) => setEmail(e.target.value)} 
+              required 
+            />
           </div>
-          <div>
-            <input type="password" placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} required />
+
+          <div className="input-group">
+            <label>Senha<span className="text-red">*</span></label>
+            <div className="password-wrapper">
+              <input 
+                type={showPassword ? "text" : "password"} 
+                placeholder="••••••••" 
+                value={password} 
+                onChange={(e) => setPassword(e.target.value)} 
+                required 
+              />
+              <button 
+                type="button" 
+                className="btn-eye" 
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </div>
           </div>
-          <button type="submit">Entrar</button>
+
+          <div className="checkbox-group">
+            <input 
+              type="checkbox" 
+              id="remember" 
+              checked={rememberMe} 
+              onChange={(e) => setRememberMe(e.target.checked)} 
+            />
+            <label htmlFor="remember">Lembre de mim</label>
+          </div>
+
+          {error && (
+            <div className="error-alert">
+              <AlertCircle size={16} />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <button type="submit" className="btn-primary" disabled={isLoading}>
+            {isLoading ? 'Entrando...' : 'Login'}
+          </button>
         </form>
-        <p style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.875rem' }}>
-          Novo por aqui? <Link to="/cadastro" style={{ color: '#f59e0b', textDecoration: 'none', fontWeight: '600' }}>Crie sua conta</Link>
+
+        <p className="register-text">
+          Ainda não tem uma conta?{' '}
+          <Link to="/register" className="register-link">
+            Cadastre-se
+          </Link>
         </p>
+
       </div>
     </div>
-  )
+  );
 }
 
-export default Login
+export default Login;

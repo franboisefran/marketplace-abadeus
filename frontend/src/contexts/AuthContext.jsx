@@ -1,0 +1,51 @@
+import { createContext, useState, useEffect } from 'react';
+import { authService } from '../services/api';
+
+export const AuthContext = createContext({});
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem('token') || sessionStorage.getItem('token');
+    const savedUser = localStorage.getItem('user') || sessionStorage.getItem('user');
+
+    if (savedToken && savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
+    setIsLoading(false);
+  }, []);
+
+  const login = async (email, password, rememberMe) => {
+    const data = await authService.login(email, password);
+    
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
+    
+    const storage = rememberMe ? localStorage : sessionStorage;
+    
+    storage.setItem('token', data.token);
+    
+    const userData = data.user || data.usuario; 
+    storage.setItem('user', JSON.stringify(userData));
+    
+    setUser(userData);
+  };
+
+  const logout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
+    setUser(null);
+  };
+
+  return (
+    <AuthContext.Provider value={{ isAuthenticated: !!user, user, login, logout, isLoading }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
