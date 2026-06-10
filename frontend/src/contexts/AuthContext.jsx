@@ -18,7 +18,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (email, password, rememberMe) => {
-    const data = await authService.login(email, password);
+
+    const response = await authService.login(email, password);
+    
+    const data = response.data;
     
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -28,11 +31,9 @@ export function AuthProvider({ children }) {
     const storage = rememberMe ? localStorage : sessionStorage;
     
     storage.setItem('token', data.token);
+    storage.setItem('user', JSON.stringify(data.user));
     
-    const userData = data.user || data.usuario; 
-    storage.setItem('user', JSON.stringify(userData));
-    
-    setUser(userData);
+    setUser(data.user);
   };
 
   const logout = () => {

@@ -1,0 +1,14 @@
+# Arquivos de Sistema
+.DS_Store
+Thumbs.db
+
+# Pastas de IDEs
+.vscode/
+.idea/
+
+# Logs globais
+*.log
+npm-debug.log*
+
+# Se tiver arquivos temporários ou de backup na raiz
+*.bak

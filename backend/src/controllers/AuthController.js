@@ -9,10 +9,12 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
+
 const AuthController = {
+
   async register(req, res) {
     try {
-      const { name, email, password, role } = req.body;
+      const { name, email, password } = req.body;
 
       const userExists = await prisma.user.findUnique({ where: { email } });
       if (userExists) {
@@ -40,6 +42,10 @@ const AuthController = {
   async login(req, res) {
     try {
       const { email, password } = req.body;
+
+      if (!email || !password) {
+        return res.status(400).json({ error: 'E-mail e senha são obrigatórios' });
+      }
 
       const user = await prisma.user.findUnique({ where: { email } });
       

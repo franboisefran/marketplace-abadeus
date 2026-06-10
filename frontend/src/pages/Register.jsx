@@ -28,15 +28,17 @@ function Register() {
     setIsLoading(true); 
 
     try {
-      await authService.register(name, email, password);
-      setSuccess('Conta criada! Redirecionando para o login...');
-      setTimeout(() => navigate('/'), 2000); 
-    } catch (axiosError) {
-      const errorMessage = axiosError.response?.data?.error || "Erro ao conectar com o servidor";
-      setError(errorMessage);
-    } finally {
-      setIsLoading(false); 
-    }
+    const response = await authService.register(name, email, password);
+    
+    setSuccess('Conta criada! Redirecionando...');
+    setTimeout(() => navigate('/'), 2000); 
+    
+  } catch (axiosError) {
+    const errorMessage = axiosError.response?.data?.error || "Erro ao conectar com o servidor";
+    setError(errorMessage);
+  } finally {
+    setIsLoading(false); 
+  }
   };
 
   return (
