@@ -3,8 +3,10 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register'; 
-import Dashboard from './pages/Dashboard'; 
+import DashboardLayout from './layouts/DashboardLayout';
+import AdminDashboard from './pages/AdminDashboard';
 import './App.css';
+
 
 function App() {
   return (
@@ -18,7 +20,9 @@ function App() {
             path="/dashboard" 
             element={
               <ProtectedRoute>
-                <Dashboard />
+                <DashboardLayout>
+                  <AdminDashboard />
+                </DashboardLayout>
               </ProtectedRoute>
             } 
           />
