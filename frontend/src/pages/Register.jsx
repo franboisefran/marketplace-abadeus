@@ -8,6 +8,8 @@ function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [role, setRole] = useState('CLIENT'); 
+  
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(''); 
   const [success, setSuccess] = useState(''); 
@@ -28,17 +30,17 @@ function Register() {
     setIsLoading(true); 
 
     try {
-    const response = await authService.register(name, email, password);
-    
-    setSuccess('Conta criada! Redirecionando...');
-    setTimeout(() => navigate('/'), 2000); 
-    
-  } catch (axiosError) {
-    const errorMessage = axiosError.response?.data?.error || "Erro ao conectar com o servidor";
-    setError(errorMessage);
-  } finally {
-    setIsLoading(false); 
-  }
+      await authService.register(name, email, password, role);
+      
+      setSuccess('Conta criada! Redirecionando...');
+      setTimeout(() => navigate('/'), 2000); 
+      
+    } catch (axiosError) {
+      const errorMessage = axiosError.response?.data?.error || "Erro ao conectar com o servidor";
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false); 
+    }
   };
 
   return (
@@ -49,11 +51,29 @@ function Register() {
         </h2>
 
         <form onSubmit={handleRegister} noValidate>
+          
+          {/* campo para selecionar o tipo de conta */}
           <div className="input-group">
-            <label>Empresa<span className="text-red">*</span></label>
+            <label>Tipo de Conta<span className="text-red">*</span></label>
+            <select 
+              value={role} 
+              onChange={(e) => setRole(e.target.value)} 
+              required
+              className="form-select"
+            >
+              <option value="CLIENT">Quero comprar (cliente)</option>
+              <option value="MERCHANT">Quero vender (lojista)</option>
+            </select>
+          </div>
+
+          <div className="input-group">
+            <label>
+              {role === 'MERCHANT' ? 'Nome da empresa' : 'Nome completo'}
+              <span className="text-red">*</span>
+            </label>
             <input 
               type="text" 
-              placeholder="Ex: Minha loja" 
+              placeholder={role === 'MERCHANT' ? "Digite aqui" : "Digite aqui"} 
               value={name} 
               onChange={(e) => setName(e.target.value)} 
               required 

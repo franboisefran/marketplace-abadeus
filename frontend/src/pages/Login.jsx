@@ -21,8 +21,16 @@ function Login() {
     setIsLoading(true);
     
     try {
-      await login(email, password, rememberMe);
-      navigate('/dashboard');
+      const userData = await login(email, password, rememberMe);
+      
+      if (userData.role === 'ADMIN') {
+        navigate('/admin/dashboard');
+      } else if (userData.role === 'MERCHANT') {
+        navigate('/painel-lojista');
+      } else {
+        navigate('/dashboard');
+      }
+      
     } catch (axiosError) {
       const errorMessage = axiosError.response?.data?.error || "E-mail ou senha incorretos";
       setError(errorMessage);
