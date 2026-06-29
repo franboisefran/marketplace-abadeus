@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Package, ShoppingCart, Star, TrendingUp, Eye, Loader2, AlertCircle } from 'lucide-react';
-import '../styles/HomeDashboard.css';
+import '../styles/AdminDashboard.css';
 // import api from '../services/api'; // <-- Descomente e ajuste o caminho da sua instância do Axios
 
 const SellerDashboard = () => {
