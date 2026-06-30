@@ -18,7 +18,7 @@ const MerchantDashboard = () => {
       setRecentOrders(response.data.orders);
     } catch (err) {
       console.error("Erro ao buscar dados do dashboard:", err);
-      setError("Não foi possível carregar as informações do dashboard.");
+      setError("Não foi possível carregar as informações do dashboard");
     } finally {
       setIsLoading(false);
     }
@@ -28,15 +28,13 @@ const MerchantDashboard = () => {
     fetchDashboardData();
   }, []);
 
-  // Função que chama a nova rota PATCH que criamos no backend
   const handleStatusChange = async (orderId, newStatus) => {
     try {
-      // Remove o '#' do ID do pedido se estiver lá
       const id = orderId.replace('#', '');
       await api.patch(`/merchant/orders/${id}`, { status: newStatus });
-      fetchDashboardData(); // Recarrega a tabela após atualizar
+      fetchDashboardData();
     } catch (err) {
-      alert("Erro ao atualizar status do pedido.");
+      alert("Erro ao atualizar status do pedido. Tente novamente!");
     }
   };
 
@@ -108,7 +106,6 @@ const MerchantDashboard = () => {
                   <td>{order.customerName}</td>
                   <td style={{ fontWeight: 500 }}>{order.totalAmount}</td>
                   <td>
-                    {/* Select estilizado para trocar o status */}
                     <select 
                       value={order.status} 
                       onChange={(e) => handleStatusChange(order.id, e.target.value)}
