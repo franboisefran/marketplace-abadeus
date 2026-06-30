@@ -22,4 +22,37 @@ model User {
   
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  // Relações: Um usuário (lojista) pode ter vários produtos e pedidos
+  products  Product[]
+  orders    Order[]
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  price       Float
+  stock       Int      @default(0)
+  status      String   @default("ACTIVE") // ACTIVE, INACTIVE
+  
+  merchantId  Int
+  merchant    User     @relation(fields: [merchantId], references: [id])
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id            Int      @id @default(autoincrement())
+  orderNumber   String   @unique
+  customerName  String
+  totalAmount   Float
+  status        String   @default("new") // new, preparing, completed
+  
+  merchantId    Int
+  merchant      User     @relation(fields: [merchantId], references: [id])
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }

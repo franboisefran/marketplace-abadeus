@@ -5,8 +5,9 @@ import Login from './pages/Login';
 import Register from './pages/Register'; 
 import DashboardLayout from './layouts/DashboardLayout';
 import AdminDashboard from './pages/AdminDashboard';
+import MerchantDashboard from './pages/MerchantDashboard';
+import MerchantProducts from './pages/MerchantProducts';
 import './App.css';
-
 
 function App() {
   return (
@@ -16,16 +17,41 @@ function App() {
           <Route path="/" element={<Login />} />
           <Route path="/register" element={<Register />} />
           
-          <Route 
-            path="/dashboard" 
-            element={
-              <ProtectedRoute>
-                <DashboardLayout>
-                  <AdminDashboard />
-                </DashboardLayout>
-              </ProtectedRoute>
-            } 
-          />
+          {/* Rota do Admin */}
+          <Route path="/admin/dashboard" element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <DashboardLayout>
+                <AdminDashboard />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          {/* Rota do Lojista */}
+          <Route path="/merchant/dashboard" element={
+            <ProtectedRoute allowedRoles={['MERCHANT']}>
+              <DashboardLayout>
+                <MerchantDashboard />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/merchant/products" element={
+            <ProtectedRoute allowedRoles={['MERCHANT']}>
+              <DashboardLayout>
+                <MerchantProducts />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          {/* Rota do Cliente */}
+          <Route path="/dashboard" element={
+            <ProtectedRoute>
+              <DashboardLayout>
+                <h1>Painel do cliente</h1>
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+          
         </Routes>
       </AuthProvider>
     </BrowserRouter>

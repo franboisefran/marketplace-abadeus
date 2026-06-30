@@ -15,9 +15,9 @@ api.interceptors.request.use((config) => {
 });
 
 export const authService = {
-  register: (name, email, password, role) => api.post('/usuarios', { name, email, password, role }),
+  register: (name, email, password, role) => api.post('/users', { name, email, password, role }),
   login: (email, password) => api.post('/login', { email, password }),
-  getProducts: () => api.get('/produtos')
+  getProducts: () => api.get('/products')
 };
 
 export default api;

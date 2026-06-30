@@ -1,15 +1,16 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-
 const prisma = require('../models/User'); 
 
 const AuthController = {
-
   async register(req, res) {
+
     try {
       const { name, email, password, role } = req.body;
+      
+      const cleanEmail = email.trim().toLowerCase();
 
-      const userExists = await prisma.user.findUnique({ where: { email } });
+      const userExists = await prisma.user.findUnique({ where: { email: cleanEmail } });
       if (userExists) {
         return res.status(400).json({ error: 'Este e-mail já está cadastrado!' });
       }
@@ -19,7 +20,7 @@ const AuthController = {
       const newUser = await prisma.user.create({
         data: {
           name,
-          email,
+          email: cleanEmail,
           password: hashedPassword,
           role: role || 'CLIENT' 
         }
@@ -40,7 +41,8 @@ const AuthController = {
         return res.status(400).json({ error: 'E-mail e senha são obrigatórios' });
       }
 
-      const user = await prisma.user.findUnique({ where: { email } });
+      const cleanEmail = email.trim().toLowerCase();
+      const user = await prisma.user.findUnique({ where: { email: cleanEmail } });
       
       if (!user) {
         return res.status(401).json({ error: 'E-mail ou senha incorretos!' });
@@ -58,7 +60,7 @@ const AuthController = {
         { expiresIn: '8h' }
       );
 
-      return res.json({
+      return res.status(200).json({
         token: token,
         user: {
           id: user.id,

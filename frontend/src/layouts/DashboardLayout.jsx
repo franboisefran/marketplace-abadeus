@@ -18,26 +18,32 @@ const DashboardLayout = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const getHomePath = () => {
+    if (user?.role === 'ADMIN') return '/admin/dashboard';
+    if (user?.role === 'MERCHANT') return '/merchant/dashboard';
+    return '/dashboard';
+  };
+
   const navigationGroups = [
     {
       title: null,
       items: [
-        { name: 'Início', icon: LayoutDashboard, path: '/dashboard' },
+        { name: 'Início', icon: LayoutDashboard, path: getHomePath() },
       ]
     },
     {
       title: 'Marketplace',
       items: [
-        { name: 'Produtos', icon: ShoppingBag, path: '/produtos', badge: '124' },
-        { name: 'Pedidos', icon: ShoppingCart, path: '/pedidos', badge: '12' },
-        { name: 'Negócios locais', icon: Store, path: '/lojas' },
+        { name: 'Produtos', icon: ShoppingBag, path: '/merchant/products' },
+        { name: 'Pedidos', icon: ShoppingCart, path: '/merchant/orders' }, 
+        { name: 'Negócios locais', icon: Store, path: '/merchant/stores' },
       ]
     },
     {
       title: 'Comunidade',
       items: [
-        { name: 'Categorias', icon: Tags, path: '/categorias' },
-        { name: 'Usuários', icon: Users, path: '/usuarios' },
+        { name: 'Categorias', icon: Tags, path: '/admin/categories' },
+        { name: 'Usuários', icon: Users, path: '/admin/users' },
       ]
     }
   ];
@@ -59,7 +65,7 @@ const DashboardLayout = ({ children }) => {
           {navigationGroups.map((group, groupIndex) => (
             <div key={groupIndex} className="nav-group">
               
-              {/* Título do Grupo com a setinha */}
+              {/* Título do Grupo */}
               {group.title && (
                 <div className="nav-group-header">
                   <span className="nav-group-title">{group.title}</span>
@@ -84,7 +90,7 @@ const DashboardLayout = ({ children }) => {
                         <span>{item.name}</span>
                       </div>
                       
-                      {/* Badge Numérica (se existir) */}
+                      {/* Badge Numérica */}
                       {item.badge && (
                         <span className="nav-badge">
                           {item.badge}
@@ -109,7 +115,7 @@ const DashboardLayout = ({ children }) => {
         </div>
       </aside>
 
-      {/* Área Central mantida igual... */}
+      {/* Área Central */}
       <div className="main-content">
         <header className="topbar">
           <div className="user-profile">

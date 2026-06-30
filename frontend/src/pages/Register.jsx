@@ -54,7 +54,7 @@ function Register() {
           
           {/* campo para selecionar o tipo de conta */}
           <div className="input-group">
-            <label>Tipo de Conta<span className="text-red">*</span></label>
+            <label>Tipo de conta<span className="text-red">*</span></label>
             <select 
               value={role} 
               onChange={(e) => setRole(e.target.value)} 

@@ -2,7 +2,8 @@ const express = require('express');
 const router = express.Router();
 
 const AuthController = require('./controllers/AuthController');
-// const ProductController = require('./controllers/ProductController'); 
+const MerchantController = require('./controllers/MerchantController');
+const ProductController = require('./controllers/ProductController');
 
 const authMiddleware = require('./middlewares/authMiddleware');
 const roleMiddleware = require('./middlewares/roleMiddleware');
@@ -23,7 +24,10 @@ router.get('/products', authMiddleware, (req, res) => {
 });
 
 // MERCHANT & ADMIN ROUTES
-// router.post('/products', authMiddleware, roleMiddleware(['MERCHANT', 'ADMIN']), ProductController.create);
+router.get('/merchant/dashboard', authMiddleware, roleMiddleware(['MERCHANT']), MerchantController.getDashboard);
+router.post('/merchant/products', authMiddleware, roleMiddleware(['MERCHANT']), ProductController.create);
+router.get('/merchant/products', authMiddleware, roleMiddleware(['MERCHANT']), ProductController.index);
+router.patch('/merchant/orders/:id', authMiddleware, roleMiddleware(['MERCHANT']), MerchantController.updateOrderStatus);
 
 // ADMIN EXCLUSIVE ROUTES
 // router.delete('/products/:id', authMiddleware, roleMiddleware(['ADMIN']), ProductController.delete);

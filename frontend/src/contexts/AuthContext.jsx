@@ -18,7 +18,6 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (email, password, rememberMe) => {
-
     const response = await authService.login(email, password);
     
     const data = response.data;
@@ -34,6 +33,8 @@ export function AuthProvider({ children }) {
     storage.setItem('user', JSON.stringify(data.user));
     
     setUser(data.user);
+    
+    return data.user; 
   };
 
   const logout = () => {

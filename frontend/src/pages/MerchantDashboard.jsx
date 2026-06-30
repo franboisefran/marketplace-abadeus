@@ -1,48 +1,44 @@
 import React, { useState, useEffect } from 'react';
 import { Package, ShoppingCart, Star, TrendingUp, Eye, Loader2, AlertCircle } from 'lucide-react';
-import '../styles/HomeDashboard.css';
-// import api from '../services/api'; // <-- Descomente e ajuste o caminho da sua instância do Axios
+import '../styles/Dashboard.css';
+import api from '../services/api';
 
-const SellerDashboard = () => {
+const MerchantDashboard = () => {
   const [metricsData, setMetricsData] = useState(null);
   const [recentOrders, setRecentOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const fetchDashboardData = async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const response = await api.get('/merchant/dashboard');
+      setMetricsData(response.data.metrics);
+      setRecentOrders(response.data.orders);
+    } catch (err) {
+      console.error("Erro ao buscar dados do dashboard:", err);
+      setError("Não foi possível carregar as informações do dashboard.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        setIsLoading(true);
-
-        const mockApiResponse = await new Promise(resolve => setTimeout(() => resolve({
-          data: {
-            metrics: {
-              activeProducts: 42,
-              todayOrders: 15,
-              averageRating: 4.9,
-              storeVisits: 328
-            },
-            orders: [
-              { id: '#1042', customerName: 'João Silva', totalAmount: 'R$ 45,00', status: 'new', createdAt: 'Hoje, 14:30' },
-              { id: '#1041', customerName: 'Maria Oliveira', totalAmount: 'R$ 120,50', status: 'preparing', createdAt: 'Hoje, 11:15' },
-              { id: '#1040', customerName: 'Carlos Souza', totalAmount: 'R$ 18,90', status: 'completed', createdAt: 'Ontem, 18:45' },
-            ]
-          }
-        }), 800));
-
-        setMetricsData(mockApiResponse.data.metrics);
-        setRecentOrders(mockApiResponse.data.orders);
-        setError(null);
-      } catch (err) {
-        console.error("Erro ao buscar dados do dashboard:", err);
-        setError("Não foi possível carregar as informações do dashboard.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
     fetchDashboardData();
   }, []);
+
+  // Função que chama a nova rota PATCH que criamos no backend
+  const handleStatusChange = async (orderId, newStatus) => {
+    try {
+      // Remove o '#' do ID do pedido se estiver lá
+      const id = orderId.replace('#', '');
+      await api.patch(`/merchant/orders/${id}`, { status: newStatus });
+      fetchDashboardData(); // Recarrega a tabela após atualizar
+    } catch (err) {
+      alert("Erro ao atualizar status do pedido.");
+    }
+  };
 
   const metricsConfig = [
     { key: 'activeProducts', title: 'Produtos ativos', icon: Package, color: '#2563eb', bg: '#dbeafe' },
@@ -50,20 +46,6 @@ const SellerDashboard = () => {
     { key: 'averageRating', title: 'Avaliação média', icon: Star, color: '#eab308', bg: '#fef9c3' },
     { key: 'storeVisits', title: 'Visitas na loja', icon: TrendingUp, color: '#9333ea', bg: '#f3e8ff' },
   ];
-
-  const getStatusLabel = (statusKey) => {
-    const labels = { new: 'Novo', preparing: 'Preparando', completed: 'Concluído' };
-    return labels[statusKey] || statusKey;
-  };
-
-  const getStatusStyle = (statusKey) => {
-    switch (statusKey) {
-      case 'completed': return 'status-badge status-active';
-      case 'new': return 'status-badge status-analysis';
-      case 'preparing': return 'status-badge'; 
-      default: return 'status-badge';
-    }
-  };
 
   if (isLoading) {
     return (
@@ -73,38 +55,21 @@ const SellerDashboard = () => {
     );
   }
 
-  if (error) {
-    return (
-      <div className="home-dashboard">
-        <div style={{ padding: '24px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: '12px', display: 'flex', gap: '12px', alignItems: 'center', color: '#991b1b' }}>
-          <AlertCircle size={24} />
-          <p style={{ margin: 0, fontWeight: 500 }}>{error}</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="home-dashboard">
-      
       <div className="page-header">
         <h1>Minha Loja</h1>
-        <p>Acompanhe suas vendas e produtos no Marketplace Abadeus.</p>
+        <p>Acompanhe suas vendas e produtos no Marketplace Abadeus</p>
       </div>
 
       <div className="stats-grid">
         {metricsConfig.map((config, index) => {
           const Icon = config.icon;
-
           const realValue = metricsData ? metricsData[config.key] : 0;
-          
           return (
             <div key={index} className="stat-card">
               <div className="stat-header">
-                <div 
-                  className="stat-icon-wrapper" 
-                  style={{ backgroundColor: config.bg, color: config.color }}
-                >
+                <div className="stat-icon-wrapper" style={{ backgroundColor: config.bg, color: config.color }}>
                   <Icon size={24} />
                 </div>
               </div>
@@ -122,12 +87,6 @@ const SellerDashboard = () => {
           <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600, color: '#0f172a', marginRight: 'auto', paddingLeft: '8px' }}>
             Últimos Pedidos
           </h3>
-          <div className="table-search">
-            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" style={{ color: '#94a3b8' }}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-            </svg>
-            <input type="text" placeholder="Buscar pedido..." />
-          </div>
         </div>
         
         <table className="data-table">
@@ -149,18 +108,23 @@ const SellerDashboard = () => {
                   <td>{order.customerName}</td>
                   <td style={{ fontWeight: 500 }}>{order.totalAmount}</td>
                   <td>
-                    <span 
-                      className={getStatusStyle(order.status)}
-                      style={order.status === 'preparing' ? { backgroundColor: '#eff6ff', color: '#1d4ed8', borderColor: '#bfdbfe' } : {}}
+                    {/* Select estilizado para trocar o status */}
+                    <select 
+                      value={order.status} 
+                      onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                      className="status-badge"
+                      style={{ border: 'none', cursor: 'pointer', outline: 'none', appearance: 'none' }}
                     >
-                      {getStatusLabel(order.status)}
-                    </span>
+                      <option value="new">Novo</option>
+                      <option value="preparing">Preparando</option>
+                      <option value="completed">Concluído</option>
+                    </select>
                   </td>
                   <td>{order.createdAt}</td>
-                  <td style={{ textAlign: 'right', display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                  <td style={{ textAlign: 'right' }}>
                     <button className="action-link" style={{ color: '#64748b' }}>
                       <Eye size={16} style={{ marginRight: '4px' }} />
-                      Ver Detalhes
+                      Ver detalhes
                     </button>
                   </td>
                 </tr>
@@ -175,9 +139,8 @@ const SellerDashboard = () => {
           </tbody>
         </table>
       </div>
-
     </div>
   );
 };
 
-export default SellerDashboard;
+export default MerchantDashboard;

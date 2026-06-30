@@ -23,17 +23,32 @@ function Login() {
     try {
       const userData = await login(email, password, rememberMe);
       
+      if (!userData) {
+        throw new Error("Dados de permissão não recebidos pelo sistema");
+      }
+      
       if (userData.role === 'ADMIN') {
         navigate('/admin/dashboard');
       } else if (userData.role === 'MERCHANT') {
-        navigate('/painel-lojista');
+        navigate('/merchant/dashboard');
       } else {
         navigate('/dashboard');
       }
       
-    } catch (axiosError) {
-      const errorMessage = axiosError.response?.data?.error || "E-mail ou senha incorretos";
-      setError(errorMessage);
+    } catch (err) {
+      // 1. Tenta pegar a mensagem bonitinha do Backend
+      const apiError = err.response?.data?.error || err.response?.data?.erro;
+      
+      // 2. Tenta pegar mensagens de erro internas do próprio React (ex: userData vazio)
+      const internalError = err.message && !err.response ? err.message : null;
+      
+      // 3. Fallback apenas para queda de servidor
+      const fallbackError = err.message === "Network Error" 
+        ? "Servidor offline ou erro de conexão" 
+        : "E-mail ou senha incorretos";
+      
+      // Mostra o erro real na tela, dando prioridade para o erro interno caso ele exista
+      setError(apiError || internalError || fallbackError);
     } finally {
       setIsLoading(false);
     }
