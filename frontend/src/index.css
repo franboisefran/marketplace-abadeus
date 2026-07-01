@@ -1,1 +1,31 @@
 @import "tailwindcss";
+
+.rsw-toolbar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  min-height: 45px !important; /* Força uma altura mínima */
+  height: auto !important;
+  background-color: #f3f4f6 !important;
+  border-bottom: 1px solid #d1d5db !important;
+  padding: 8px !important;
+  gap: 5px !important;
+  align-items: center !important;
+}
+
+/* Força os botões a aparecerem */
+.rsw-btn {
+  display: inline-block !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  background: white !important;
+  border: 1px solid #9ca3af !important;
+  border-radius: 4px !important;
+  padding: 4px !important;
+  cursor: pointer !important;
+}
+
+/* Garante que o editor não fique invisível */
+.rsw-editor {
+  min-height: 150px !important;
+  padding: 10px !important;
+}

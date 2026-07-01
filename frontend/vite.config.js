@@ -12,6 +12,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  optimizeDeps: {
+    include: ['recharts', 'react-is'],
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
