@@ -8,6 +8,8 @@ import Dashboard from './pages/Dashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import MerchantDashboard from './pages/MerchantDashboard';
 import MerchantProducts from './pages/MerchantProducts';
+import MerchantStore from './pages/MerchantStore';
+import MerchantOrders from './pages/MerchantOrders';
 import './App.css';
 
 function App() {
@@ -27,7 +29,7 @@ function App() {
             </ProtectedRoute>
           } />
 
-          {/* Rota do Lojista */}
+          {/* Rotas do Lojista */}
           <Route path="/merchant/dashboard" element={
             <ProtectedRoute allowedRoles={['MERCHANT']}>
               <DashboardLayout>
@@ -40,6 +42,23 @@ function App() {
             <ProtectedRoute allowedRoles={['MERCHANT']}>
               <DashboardLayout>
                 <MerchantProducts />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/merchant/stores" element={
+            <ProtectedRoute allowedRoles={['MERCHANT']}>
+              <DashboardLayout>
+                <MerchantStore />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          {/* Rota de Pedidos do Lojista */}
+          <Route path="/merchant/orders" element={
+            <ProtectedRoute allowedRoles={['MERCHANT']}>
+              <DashboardLayout>
+                <MerchantOrders />
               </DashboardLayout>
             </ProtectedRoute>
           } />

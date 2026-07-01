@@ -9,7 +9,8 @@ import {
   LogOut,
   ChevronUp,
   ShoppingCart,
-  Tags
+  Tags,
+  Settings
 } from 'lucide-react';
 import '../styles/Dashboard.css';
 
@@ -24,29 +25,63 @@ const DashboardLayout = ({ children }) => {
     return '/dashboard';
   };
 
-  const navigationGroups = [
-    {
-      title: null,
-      items: [
-        { name: 'Início', icon: LayoutDashboard, path: getHomePath() },
-      ]
-    },
-    {
-      title: 'Marketplace',
-      items: [
-        { name: 'Produtos', icon: ShoppingBag, path: '/merchant/products' },
-        { name: 'Pedidos', icon: ShoppingCart, path: '/merchant/orders' }, 
-        { name: 'Negócios locais', icon: Store, path: '/merchant/stores' },
-      ]
-    },
-    {
-      title: 'Comunidade',
-      items: [
-        { name: 'Categorias', icon: Tags, path: '/admin/categories' },
-        { name: 'Usuários', icon: Users, path: '/admin/users' },
-      ]
+  const getNavigationGroups = () => {
+    const role = user?.role || 'CLIENT';
+
+    if (role === 'ADMIN') {
+      return [
+        {
+          title: null,
+          items: [{ name: 'Início', icon: LayoutDashboard, path: '/admin/dashboard' }]
+        },
+        {
+          title: 'Comunidade',
+          items: [
+            { name: 'Categorias', icon: Tags, path: '/admin/categories' },
+            { name: 'Usuários', icon: Users, path: '/admin/users' },
+          ]
+        }
+      ];
     }
-  ];
+
+    if (role === 'MERCHANT') {
+      return [
+        {
+          title: null,
+          items: [{ name: 'Início', icon: LayoutDashboard, path: '/merchant/dashboard' }]
+        },
+        {
+          title: 'Minha loja',
+          items: [
+            { name: 'Produtos', icon: ShoppingBag, path: '/merchant/products' },
+            { name: 'Pedidos', icon: ShoppingCart, path: '/merchant/orders' }, 
+            { name: 'Perfil da loja', icon: Settings, path: '/merchant/stores' }, 
+          ]
+        }
+      ];
+    }
+
+    return [
+      {
+        title: null,
+        items: [{ name: 'Início', icon: LayoutDashboard, path: '/dashboard' }]
+      },
+      {
+        title: 'Explorar',
+        items: [
+          { name: 'Lojas', icon: Store, path: '/stores' },
+        ]
+      },
+      {
+        title: 'Compras',
+        items: [
+          { name: 'Meus pedidos', icon: ShoppingBag, path: '/orders' },
+        ]
+      }
+    ];
+  };
+
+  const navigationGroups = getNavigationGroups();
 
   const handleLogout = () => {
     logout();

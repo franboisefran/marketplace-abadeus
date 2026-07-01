@@ -321,3 +321,146 @@
   padding: 8px 12px !important; /* inputs um pouco mais compactos */
   font-size: 0.875rem;
 }
+
+/* --- MODAL E TABELA COMPLEMENTAR --- */
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5); /* Fundo escurecido */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 600px;
+  position: relative;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid #e2e8f0;
+  margin-top: 24px;
+}
+
+/* Botões Complementares */
+.btn-secondary {
+  background-color: #e2e8f0;
+  color: #4a5568;
+  padding: 8px 16px;
+  border-radius: 4px;
+  border: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-secondary:hover {
+  background-color: #cbd5e1;
+}
+
+/* Fallback para Estado Vazio */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px;
+  color: #64748b;
+  gap: 12px;
+}
+
+.empty-state p {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Tabela de Produtos */
+.app-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.app-table th {
+  text-align: left;
+  padding: 12px 16px;
+  background-color: #f8fafc;
+  border-bottom: 2px solid #e2e8f0;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.app-table td {
+  padding: 16px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+
+.app-table td:last-child {
+  text-align: right;
+}
+
+.table-responsive {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.app-table td:first-child {
+  width: 60px;
+  text-align: center;
+}
+
+.app-table td:last-child {
+  text-align: center;
+}
+
+.app-table td {
+  padding: 16px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+
+.app-table td:nth-child(1) { text-align: center; } /* Foto */
+.app-table td:nth-child(3) { text-align: right; }  /* Preço */
+.app-table td:nth-child(4) { text-align: right; }  /* Estoque */
+.app-table td:nth-child(6) { text-align: center; } /* Ações */

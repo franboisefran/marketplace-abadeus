@@ -23,9 +23,10 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Relações: Um usuário (lojista) pode ter vários produtos e pedidos
+  // Relações: Um usuário (lojista) pode ter vários produtos, pedidos e UMA loja
   products  Product[]
   orders    Order[]
+  store     Store?
 }
 
 model Product {
@@ -35,24 +36,54 @@ model Product {
   price       Float
   stock       Int      @default(0)
   status      String   @default("ACTIVE") // ACTIVE, INACTIVE
+  imageUrl    String?
   
   merchantId  Int
   merchant    User     @relation(fields: [merchantId], references: [id])
   
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  orderItems OrderItem[]
 }
 
 model Order {
-  id            Int      @id @default(autoincrement())
-  orderNumber   String   @unique
-  customerName  String
-  totalAmount   Float
-  status        String   @default("new") // new, preparing, completed
+  id        Int         @id @default(autoincrement())
+  userId    Int         // ID do cliente que comprou
+  user      User        @relation(fields: [userId], references: [id])
+  status    String      @default("PENDING") // PENDING, PAID, SHIPPED, CANCELED
+  total     Float
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  items     OrderItem[]
+}
+
+model OrderItem {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float 
+}
+
+model Store {
+  id             Int      @id @default(autoincrement())
+  name           String
+  description    String?
+  category       String
+  phone          String
+  address        String
+  logoUrl        String?
+  bannerUrl      String?
+  instagram      String?
+  productionTime String?
+  businessHours  String?
   
-  merchantId    Int
-  merchant      User     @relation(fields: [merchantId], references: [id])
+  merchantId     Int      @unique
+  merchant       User     @relation(fields: [merchantId], references: [id])
   
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }

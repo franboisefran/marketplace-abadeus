@@ -4,11 +4,14 @@ const router = express.Router();
 const AuthController = require('./controllers/AuthController');
 const MerchantController = require('./controllers/MerchantController');
 const ProductController = require('./controllers/ProductController');
+const StoreController = require('./controllers/StoreController');
+const OrderController = require('./controllers/OrderController');
 
 const authMiddleware = require('./middlewares/authMiddleware');
 const roleMiddleware = require('./middlewares/roleMiddleware');
 const validate = require('./middlewares/validate');
 const { registerSchema, loginSchema } = require('./schemas/authSchemas');
+const upload = require('./middlewares/uploadMiddleware');
 
 // PUBLIC ROUTES (No token required)
 router.post('/users', validate(registerSchema), AuthController.register);
@@ -25,9 +28,17 @@ router.get('/products', authMiddleware, (req, res) => {
 
 // MERCHANT & ADMIN ROUTES
 router.get('/merchant/dashboard', authMiddleware, roleMiddleware(['MERCHANT']), MerchantController.getDashboard);
-router.post('/merchant/products', authMiddleware, roleMiddleware(['MERCHANT']), ProductController.create);
+router.post('/merchant/products', authMiddleware, roleMiddleware(['MERCHANT']), upload.single('image'), ProductController.create);
 router.get('/merchant/products', authMiddleware, roleMiddleware(['MERCHANT']), ProductController.index);
+router.put('/merchant/products/:id', authMiddleware, roleMiddleware(['MERCHANT']), upload.single('image'), ProductController.update);
+router.delete('/merchant/products/:id', authMiddleware, roleMiddleware(['MERCHANT']), ProductController.delete);
 router.patch('/merchant/orders/:id', authMiddleware, roleMiddleware(['MERCHANT']), MerchantController.updateOrderStatus);
+router.post('/merchant/store-setup', authMiddleware, roleMiddleware(['MERCHANT']), 
+  upload.fields([{ name: 'logo', maxCount: 1 }, { name: 'banner', maxCount: 1 }]), StoreController.setupStore);
+router.get('/merchant/my-store', authMiddleware, roleMiddleware(['MERCHANT']), StoreController.getStore);
+router.get('/merchant/orders', authMiddleware, roleMiddleware(['MERCHANT']), OrderController.index);
+router.put('/merchant/orders/:id/status', authMiddleware, roleMiddleware(['MERCHANT']), OrderController.updateStatus);
+router.post('/checkout', authMiddleware, OrderController.create);
 
 // ADMIN EXCLUSIVE ROUTES
 // router.delete('/products/:id', authMiddleware, roleMiddleware(['ADMIN']), ProductController.delete);

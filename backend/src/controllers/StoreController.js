@@ -1,0 +1,56 @@
+const prisma = require('../models/User'); 
+
+const StoreController = {
+  async setupStore(req, res) {
+    try {
+      const { 
+        name, description, category, phone, address, 
+        existingLogoUrl, existingBannerUrl, instagram, productionTime, businessHours 
+      } = req.body;
+      const merchantId = req.userId; 
+
+      if (!name || !category || !phone || !address) {
+        return res.status(400).json({ error: 'Todos os campos obrigatórios devem ser preenchidos!' });
+      }
+
+      const logoUrl = req.files && req.files['logo'] 
+        ? `/uploads/${req.files['logo'][0].filename}` 
+        : existingLogoUrl;
+        
+      const bannerUrl = req.files && req.files['banner'] 
+        ? `/uploads/${req.files['banner'][0].filename}` 
+        : existingBannerUrl;
+
+      const store = await prisma.store.upsert({
+        where: { merchantId: merchantId },
+        update: {
+          name, description, category, phone, address,
+          logoUrl, bannerUrl, instagram, productionTime, businessHours
+        },
+        create: {
+          name, description, category, phone, address,
+          logoUrl, bannerUrl, instagram, productionTime, businessHours,
+          merchantId
+        }
+      });
+
+      return res.status(200).json({ message: 'Loja configurada com sucesso!', store });
+    } catch (error) {
+      console.error('Erro ao configurar loja:', error);
+      return res.status(500).json({ error: 'Erro interno ao salvar configurações da loja. Tente novamente mais tarde!' });
+    }
+  },
+
+  async getStore(req, res) {
+    try {
+      const merchantId = req.userId;
+      const store = await prisma.store.findUnique({ where: { merchantId: merchantId } });
+      return res.status(200).json(store || {});
+    } catch (error) {
+      console.error('Erro ao buscar loja:', error);
+      return res.status(500).json({ error: 'Erro interno ao buscar dados da loja. Tente novamente mais tarde!' });
+    }
+  }
+};
+
+module.exports = StoreController;
