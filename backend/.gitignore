@@ -4,3 +4,6 @@ dist
 *.log
 
 /generated/prisma
+
+backend/uploads/*
+!backend/uploads/.gitkeep
