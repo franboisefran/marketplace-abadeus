@@ -1,4 +1,4 @@
-const prisma = require('../models/User');
+const { prisma } = require('../lib/prisma');
 
 const OrderController = {
 
@@ -43,6 +43,7 @@ const OrderController = {
         return {
           id: order.id,
           customerName: order.user?.name || 'Cliente anônimo',
+          customerEmail: order.user?.email || 'Sem e-mail',
           total: merchantTotal,
           status: order.status,
           createdAt: order.createdAt,
@@ -52,7 +53,7 @@ const OrderController = {
             quantity: item.quantity,
             price: item.price,
             imageUrl: item.product.imageUrl
-        }))
+          }))
        };
       });
 
@@ -65,51 +66,47 @@ const OrderController = {
 
   async create(req, res) {
     try {
-      const userId = req.userId; // Pegamos o ID do cliente logado pelo token
-      const { items } = req.body; // Esperamos um array: [{ productId: 1, quantity: 2 }]
+      const userId = req.userId;
+      const { items } = req.body;
 
       if (!items || items.length === 0) {
-        return res.status(400).json({ error: 'O carrinho está vazio.' });
+        return res.status(400).json({ error: 'O carrinho está vazio' });
       }
 
-      // O $transaction garante que ou tudo salva, ou nada salva. Segurança total!
       const order = await prisma.$transaction(async (tx) => {
         let total = 0;
         const orderItemsData = [];
 
         for (const item of items) {
-          // 1. Busca o produto direto no banco de dados para garantir o preço real
+
           const product = await tx.product.findUnique({
             where: { id: item.productId }
           });
 
           if (!product) {
-            throw new Error(`Produto ID ${item.productId} não encontrado.`);
+            throw new Error(`Produto ID ${item.productId} não encontrado`);
           }
           if (product.status !== 'ACTIVE') {
-            throw new Error(`O produto ${product.name} não está mais disponível.`);
+            throw new Error(`O produto ${product.name} não está mais disponível`);
           }
           if (product.stock < item.quantity) {
             throw new Error(`Estoque insuficiente para o produto: ${product.name}`);
           }
 
-          // 2. Abate o estoque do produto
           await tx.product.update({
             where: { id: product.id },
             data: { stock: product.stock - item.quantity }
           });
 
-          // 3. Calcula o total da compra e prepara os itens do pedido
           total += product.price * item.quantity;
           
           orderItemsData.push({
             productId: product.id,
             quantity: item.quantity,
-            price: product.price // Gravamos o preço exato do momento da compra
+            price: product.price
           });
         }
 
-        // 4. Cria o pedido e insere os itens atrelados a ele de uma vez só
         const newOrder = await tx.order.create({
           data: {
             userId,
@@ -127,11 +124,10 @@ const OrderController = {
       return res.status(201).json({ message: 'Pedido realizado com sucesso!', order });
     } catch (error) {
       console.error('Erro no checkout:', error);
-      // Se for um erro gerado por nós mesmos (ex: sem estoque), mandamos um aviso claro (400)
       if (error.message.includes('Estoque') || error.message.includes('não encontrado') || error.message.includes('disponível')) {
         return res.status(400).json({ error: error.message });
       }
-      return res.status(500).json({ error: 'Erro interno ao processar a compra.' });
+      return res.status(500).json({ error: 'Erro interno ao processar a compra' });
     }
   },
 

@@ -1,9 +1,9 @@
-const prisma = require('../models/User'); 
+const { prisma } = require('../lib/prisma');
 
 const MerchantController = {
+
   async getDashboard(req, res) {
     try {
-
       const merchantId = parseInt(req.userId, 10); 
 
       const activeProducts = await prisma.product.count({ 
@@ -49,6 +49,42 @@ const MerchantController = {
     }
   },
 
+  async getSalesStats(req, res) {
+    try {
+      const merchantId = parseInt(req.userId, 10);
+      
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+      const orders = await prisma.order.findMany({
+        where: { 
+          merchantId, 
+          createdAt: { gte: sevenDaysAgo } 
+        },
+        select: { createdAt: true, totalAmount: true }
+      });
+
+      const days = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+      const salesMap = {};
+      
+      orders.forEach(order => {
+        const dayName = days[new Date(order.createdAt).getDay()];
+        salesMap[dayName] = (salesMap[dayName] || 0) + order.totalAmount;
+      });
+
+      const formattedData = days.map(day => ({
+        name: day,
+        vendas: salesMap[day] || 0
+      }));
+
+      return res.status(200).json(formattedData);
+      
+    } catch (error) {
+      console.error('Erro ao gerar stats do gráfico:', error);
+      return res.status(500).json({ error: 'Erro ao gerar dados do gráfico' });
+    }
+  },
+
   async updateOrderStatus(req, res) {
     try {
       const { id } = req.params;
@@ -64,6 +100,7 @@ const MerchantController = {
 
       return res.status(200).json({ message: 'Status atualizado' });
     } catch (error) {
+      console.error('Erro ao atualizar status:', error);
       return res.status(500).json({ error: 'Erro ao atualizar pedido' });
     }
   }

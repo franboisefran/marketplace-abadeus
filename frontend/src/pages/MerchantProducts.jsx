@@ -1,18 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ShoppingBag, Plus, Save, X, Edit, Trash2, Image as ImageIcon, Search, Filter } from 'lucide-react';
 import api from '../services/api';
-import '../styles/Dashboard.css';
+import { toast } from 'sonner';
 
 const MerchantProducts = () => {
   const [products, setProducts] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   
-  // Busca e Filtro
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
 
-  // Imagem
   const [imageFile, setImageFile] = useState(null);
   const [previewImage, setPreviewImage] = useState('');
   const fileInputRef = useRef(null);
@@ -92,172 +90,112 @@ const MerchantProducts = () => {
     try {
       if (formData.id) {
         await api.put(`/merchant/products/${formData.id}`, submitData);
-        alert('Produto atualizado com sucesso!');
+        toast.success('Produto atualizado com sucesso!');
       } else {
         await api.post('/merchant/products', submitData);
-        alert('Produto salvo com sucesso!');
+        toast.success('Produto cadastrado com sucesso!');
       }
       setIsModalOpen(false);
       fetchProducts();
     } catch (error) {
-      console.error('Erro ao salvar produto:', error);
-      alert('Erro ao salvar o produto. Tente novamente mais tarde!');
+      console.error('Erro ao salvar:', error);
+      toast.error('Erro ao salvar produto. Tente novamente mais tarde!');
     } finally {
       setLoading(false);
     }
   };
 
   const handleDelete = async (productId) => {
-    if (!window.confirm('Tem certeza que deseja excluir este produto?')) return;
-    
+    if (!window.confirm('Tem certeza?')) return;
     try {
       await api.delete(`/merchant/products/${productId}`);
       fetchProducts();
     } catch (error) {
-      console.error('Erro ao excluir produto:', error);
-      alert('Erro ao excluir o produto. Tente novamente mais tarde!');
+      toast.error('Erro ao excluir produto. Tente novamente mais tarde!');
     }
   };
 
-  // Lógica de filtragem no Frontend
   const filteredProducts = products.filter(product => {
-    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          (product.description && product.description.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'ALL' || product.status === statusFilter;
-    
     return matchesSearch && matchesStatus;
   });
 
   return (
-    <div className="page-content" style={{ paddingTop: '24px', textAlign: 'left' }}>
-      
-      <div className="page-header" style={{ marginBottom: '24px' }}>
-        <h1 style={{ textAlign: 'left' }}>Produtos</h1>
-        <p style={{ textAlign: 'left' }}>Gerencie o catálogo de produtos da sua loja</p>
+    <div className="pt-6 text-left">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">Produtos</h1>
+        <p className="text-gray-500">Gerencie o catálogo de produtos da sua loja</p>
       </div>
 
-      <div className="app-card" style={{ marginBottom: '24px' }}>
-        
-        {/* CABEÇALHO DO CATÁLOGO COM FILTROS */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '16px' }}>
-          <h3 className="app-card-header" style={{ margin: 0, borderBottom: 'none', padding: 0 }}>Catálogo atual</h3>
+      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm mb-6">
+        <div className="flex justify-between items-center mb-6 flex-wrap gap-4">
+          <h3 className="text-lg font-semibold text-gray-800">Catálogo atual</h3>
           
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            
-            {/* Barra de Busca */}
-            <div style={{ position: 'relative' }}>
-              <div style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}>
-                <Search size={18} />
-              </div>
+          <div className="flex gap-4 items-center">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
               <input 
                 type="text" 
-                placeholder="Buscar produtos..." 
-                className="form-input"
-                style={{ paddingLeft: '36px', width: '250px', margin: 0 }}
+                placeholder="Buscar..." 
+                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none w-64"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
 
-            {/* Filtro de Status */}
-            <div style={{ position: 'relative' }}>
-              <div style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}>
-                <Filter size={18} />
-              </div>
-              <select 
-                className="form-input" 
-                style={{ paddingLeft: '36px', margin: 0, cursor: 'pointer' }}
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-              >
-                <option value="ALL">Todos os status</option>
-                <option value="ACTIVE">Ativos</option>
-                <option value="INACTIVE">Inativos</option>
-              </select>
-            </div>
-
+            <select 
+              className="pl-4 pr-8 py-2 border border-gray-300 rounded-lg outline-none cursor-pointer"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="ALL">Todos os status</option>
+              <option value="ACTIVE">Ativos</option>
+              <option value="INACTIVE">Inativos</option>
+            </select>
           </div>
         </div>
         
-        {/* LISTAGEM DE PRODUTOS */}
         {products.length === 0 ? (
-          <div className="empty-state">
-            <ShoppingBag size={48} color="#94a3b8" />
-            <p>Nenhum produto cadastrado no momento</p>
-            <p style={{ fontSize: '14px', color: '#64748b' }}>
-              Clique no botão abaixo para começar a montar seu catálogo
-            </p>
-          </div>
-        ) : filteredProducts.length === 0 ? (
-          <div className="empty-state" style={{ padding: '32px' }}>
-            <Search size={40} color="#94a3b8" />
-            <p>Nenhum produto encontrado.</p>
-            <p style={{ fontSize: '14px', color: '#64748b' }}>
-              Tente ajustar os filtros ou os termos da busca!
-            </p>
+          <div className="text-center py-12 text-gray-500">
+            <ShoppingBag size={48} className="mx-auto mb-4 text-gray-300" />
+            <p>Nenhum produto cadastrado</p>
           </div>
         ) : (
-          <div className="table-responsive">
-            <table className="app-table">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
               <thead>
-                <tr>
-                  <th style={{ width: '80px', textAlign: 'center' }}>FOTO</th>
-                  <th style={{ width: 'auto' }}>PRODUTO</th>
-                  <th style={{ width: '120px' }}>PREÇO</th>
-                  <th style={{ width: '120px' }}>ESTOQUE</th>
-                  <th style={{ width: '120px' }}>STATUS</th>
-                  <th style={{ width: '100px', textAlign: 'center' }}>AÇÕES</th>
+                <tr className="border-b border-gray-100">
+                  <th className="py-3 px-4 font-semibold text-gray-600">FOTO</th>
+                  <th className="py-3 px-4 font-semibold text-gray-600">PRODUTO</th>
+                  <th className="py-3 px-4 font-semibold text-gray-600 text-right">PREÇO</th>
+                  <th className="py-3 px-4 font-semibold text-gray-600 text-right">ESTOQUE</th>
+                  <th className="py-3 px-4 font-semibold text-gray-600">STATUS</th>
+                  <th className="py-3 px-4 font-semibold text-gray-600 text-center">AÇÕES</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-gray-100">
                 {filteredProducts.map((product) => (
                   <tr key={product.id}>
-                    <td>
-                      <div style={{ 
-                        width: '40px', 
-                        height: '40px', 
-                        borderRadius: '4px', 
-                        overflow: 'hidden', 
-                        backgroundColor: '#f1f5f9', 
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        justifyContent: 'center',
-                        border: '1px solid #e2e8f0'
-                      }}>
+                    <td className="py-4 px-4">
+                      <div className="w-10 h-10 rounded bg-gray-100 overflow-hidden border border-gray-200 flex items-center justify-center">
                         {product.imageUrl ? (
-                          <img 
-                            src={`http://localhost:3000${product.imageUrl}`} 
-                            alt={product.name} 
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
-                          />
-                        ) : (
-                          <ImageIcon size={20} color="#94a3b8" />
-                        )}
+                          <img src={`http://localhost:3000${product.imageUrl}`} className="w-full h-full object-cover" />
+                        ) : <ImageIcon size={20} className="text-gray-400" />}
                       </div>
                     </td>
-                    <td>
-                      <div style={{ fontWeight: '500' }}>{product.name}</div>
-                      <div style={{ fontSize: '12px', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '250px' }}>
-                        {product.description || 'Sem descrição'}
-                      </div>
-                    </td>
-                    <td className="text-right">
-                      {product.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-                    </td>
-                    <td className="text-right">{product.stock} un.</td>
-                    <td>
-                      <span className={`status-badge ${product.status?.toLowerCase()}`}>
+                    <td className="py-4 px-4 font-medium text-gray-900">{product.name}</td>
+                    <td className="py-4 px-4 text-right">R$ {product.price}</td>
+                    <td className="py-4 px-4 text-right">{product.stock} un.</td>
+                    <td className="py-4 px-4">
+                      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${product.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>
                         {product.status === 'ACTIVE' ? 'Ativo' : 'Inativo'}
                       </span>
                     </td>
-                    <td>
-                      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                        <button className="btn-icon" onClick={() => openModalForEdit(product)} title="Editar">
-                          <Edit size={16} />
-                        </button>
-                        <button className="btn-icon btn-icon-danger" onClick={() => handleDelete(product.id)} title="Excluir">
-                          <Trash2 size={16} />
-                        </button>
+                    <td className="py-4 px-4">
+                      <div className="flex gap-2 justify-center">
+                        <button onClick={() => openModalForEdit(product)} className="p-2 hover:bg-gray-100 rounded-lg text-blue-600"><Edit size={16} /></button>
+                        <button onClick={() => handleDelete(product.id)} className="p-2 hover:bg-red-50 rounded-lg text-red-600"><Trash2 size={16} /></button>
                       </div>
                     </td>
                   </tr>
@@ -268,97 +206,53 @@ const MerchantProducts = () => {
         )}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'center', marginTop: '24px' }}>
-        <button className="btn-primary" onClick={openModalForNew} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div className="flex justify-center">
+        <button onClick={openModalForNew} className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
           <Plus size={18} /> Cadastrar novo produto
         </button>
       </div>
 
-      {/* MODAL */}
       {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-content app-card" style={{ maxWidth: '800px', maxHeight: '90vh', overflowY: 'auto' }}>
-            <div className="modal-header">
-              <h3>{formData.id ? 'Editar Produto' : 'Novo Produto'}</h3>
-              <button className="btn-icon" onClick={() => setIsModalOpen(false)}>
-                <X size={20} />
-              </button>
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-xl font-bold">{formData.id ? 'Editar' : 'Novo'} Produto</h3>
+              <button onClick={() => setIsModalOpen(false)}><X size={24} /></button>
             </div>
             
-            <form onSubmit={handleSubmit} className="modal-body">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="flex items-center gap-4">
+                <div onClick={() => fileInputRef.current.click()} className="w-20 h-20 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center cursor-pointer overflow-hidden">
+                  {previewImage ? <img src={previewImage} className="w-full h-full object-cover" /> : <ImageIcon className="text-gray-400" />}
+                </div>
+                <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
+                <p className="text-sm text-gray-500">Escolha uma foto</p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1">Nome da peça</label>
+                <input name="name" className="w-full border rounded-lg p-2" value={formData.name} onChange={handleInputChange} required />
+              </div>
               
-              <div style={{ display: 'flex', gap: '16px', marginBottom: '20px', alignItems: 'center' }}>
-                <div 
-                  style={{ 
-                    width: '100px', height: '100px', borderRadius: '8px', 
-                    backgroundColor: '#f1f5f9', display: 'flex', 
-                    alignItems: 'center', justifyContent: 'center',
-                    overflow: 'hidden', border: '1px dashed #cbd5e1',
-                    cursor: 'pointer', flexShrink: 0
-                  }}
-                  onClick={() => fileInputRef.current.click()}
-                >
-                  {previewImage ? (
-                    <img src={previewImage} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  ) : (
-                    <div style={{ textAlign: 'center', color: '#94a3b8' }}>
-                      <ImageIcon size={24} style={{ margin: '0 auto', marginBottom: '4px' }} />
-                      <span style={{ fontSize: '12px' }}>Foto</span>
-                    </div>
-                  )}
-                  <input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} style={{ display: 'none' }} />
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Preço</label>
+                  <input type="number" name="price" className="w-full border rounded-lg p-2" value={formData.price} onChange={handleInputChange} required />
                 </div>
                 <div>
-                  <p style={{ fontWeight: '500', marginBottom: '4px' }}>Imagem do produto</p>
-                  <p style={{ fontSize: '12px', color: '#64748b' }}>Clique no quadro ao lado para escolher uma foto do produto</p>
+                  <label className="block text-sm font-medium mb-1">Estoque</label>
+                  <input type="number" name="stock" className="w-full border rounded-lg p-2" value={formData.stock} onChange={handleInputChange} required />
                 </div>
               </div>
 
-              <div className="form-grid">
-                <div className="form-group full-width">
-                  <label className="form-label">Nome da peça</label>
-                  <input type="text" name="name" className="form-input" value={formData.name} onChange={handleInputChange} placeholder="Ex: Prato Raso Unpeudefranboise" required />
-                </div>
-
-                <div className="form-group full-width">
-                  <label className="form-label">Descrição (opcional)</label>
-                  <textarea name="description" className="form-input" rows="3" value={formData.description} onChange={handleInputChange} placeholder="Descreva as características da peça..." />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Preço (R$)</label>
-                  <input type="number" name="price" className="form-input" step="0.01" value={formData.price} onChange={handleInputChange} placeholder="0,00" required />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Quantidade em estoque</label>
-                  <input type="number" name="stock" className="form-input" value={formData.stock} onChange={handleInputChange} placeholder="0" required />
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', gap: '16px', marginTop: '24px', paddingTop: '20px', borderTop: '1px solid #e2e8f0' }}>
-                <button 
-                  type="button" 
-                  className="btn-secondary" 
-                  style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '12px', fontSize: '1rem', borderRadius: '8px', backgroundColor: '#fee2e2', color: '#dc2626', border: '1px solid #fca5a5' }} 
-                  onClick={() => setIsModalOpen(false)}
-                >
-                  Cancelar
-                </button>
-                <button 
-                  type="submit" 
-                  className="btn-primary" 
-                  style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', padding: '12px', fontSize: '1rem', borderRadius: '8px' }}
-                  disabled={loading}
-                >
-                  <Save size={20} /> {loading ? 'Salvando...' : 'Salvar produto'}
-                </button>
+              <div className="flex gap-3 pt-4">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-2 border rounded-lg hover:bg-gray-50">Cancelar</button>
+                <button type="submit" className="flex-1 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">{loading ? 'Salvando...' : 'Salvar'}</button>
               </div>
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 };

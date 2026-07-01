@@ -1,140 +1,171 @@
 import React, { useState, useEffect } from 'react';
-import { Package, ShoppingCart, Star, TrendingUp, Eye, Loader2, AlertCircle } from 'lucide-react';
-import '../styles/Dashboard.css';
+import { ShoppingCart, Package, Star, TrendingUp, RefreshCw, ShoppingBag } from 'lucide-react';
+import { toast } from 'sonner';
 import api from '../services/api';
+import AttentionCards from "../components/AttentionCards";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const MerchantDashboard = () => {
-  const [metricsData, setMetricsData] = useState(null);
-  const [recentOrders, setRecentOrders] = useState([]);
+  const [dashboardData, setDashboardData] = useState({
+    lowStock: [],
+    pendingOrdersCount: 0,
+    recentActivities: []
+  });
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const fetchDashboardData = async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      const response = await api.get('/merchant/dashboard');
-      setMetricsData(response.data.metrics);
-      setRecentOrders(response.data.orders);
-    } catch (err) {
-      console.error("Erro ao buscar dados do dashboard:", err);
-      setError("Não foi possível carregar as informações do dashboard");
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   useEffect(() => {
     fetchDashboardData();
   }, []);
 
-  const handleStatusChange = async (orderId, newStatus) => {
+  const fetchDashboardData = async () => {
     try {
-      const id = orderId.replace('#', '');
-      await api.patch(`/merchant/orders/${id}`, { status: newStatus });
-      fetchDashboardData();
-    } catch (err) {
-      alert("Erro ao atualizar status do pedido. Tente novamente!");
+      setIsLoading(true);
+      const response = await api.get('/merchant/dashboard');
+      setDashboardData(response.data);
+    } catch (error) {
+      console.error('Erro ao carregar dashboard:', error);
+      toast.error('Não foi possível carregar os dados do painel. Tente novamente mais tarde!');
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const metricsConfig = [
-    { key: 'activeProducts', title: 'Produtos ativos', icon: Package, color: '#2563eb', bg: '#dbeafe' },
-    { key: 'todayOrders', title: 'Pedidos hoje', icon: ShoppingCart, color: '#16a34a', bg: '#dcfce7' },
-    { key: 'averageRating', title: 'Avaliação média', icon: Star, color: '#eab308', bg: '#fef9c3' },
-    { key: 'storeVisits', title: 'Visitas na loja', icon: TrendingUp, color: '#9333ea', bg: '#f3e8ff' },
-  ];
-
-  if (isLoading) {
-    return (
-      <div className="home-dashboard" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
-        <Loader2 className="animate-spin text-orange-500" size={48} />
-      </div>
-    );
-  }
-
   return (
-    <div className="home-dashboard">
-      <div className="page-header">
-        <h1>Minha Loja</h1>
-        <p>Acompanhe suas vendas e produtos no Marketplace Abadeus</p>
+    <div className="pt-6 text-left space-y-6">
+      
+      {/* CABEÇALHO */}
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Minha loja</h1>
+        <p className="text-gray-500">Acompanhe suas vendas e produtos no Marketplace Abadeus</p>
       </div>
 
-      <div className="stats-grid">
-        {metricsConfig.map((config, index) => {
-          const Icon = config.icon;
-          const realValue = metricsData ? metricsData[config.key] : 0;
-          return (
-            <div key={index} className="stat-card">
-              <div className="stat-header">
-                <div className="stat-icon-wrapper" style={{ backgroundColor: config.bg, color: config.color }}>
-                  <Icon size={24} />
-                </div>
-              </div>
-              <div className="stat-info">
-                <p>{config.title}</p>
-                <h3>{realValue}</h3>
-              </div>
+      {/* CARDS DE ATENÇÃO */}
+      {!isLoading && (
+        <AttentionCards 
+          lowStock={dashboardData.lowStock} 
+          pendingOrdersCount={dashboardData.pendingOrdersCount} 
+        />
+      )}
+
+      {/* CARDS DE RESUMO */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between h-32">
+          <div className="flex justify-between items-start">
+            <span className="text-sm font-medium text-gray-500">Produtos ativos</span>
+            <div className="p-2 bg-blue-50 text-blue-600 rounded-lg"><Package size={18} /></div>
+          </div>
+          <span className="text-2xl font-bold text-gray-900">0</span>
+        </div>
+
+        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between h-32">
+          <div className="flex justify-between items-start">
+            <span className="text-sm font-medium text-gray-500">Pedidos hoje</span>
+            <div className="p-2 bg-green-50 text-green-600 rounded-lg"><ShoppingCart size={18} /></div>
+          </div>
+          <span className="text-2xl font-bold text-gray-900">0</span>
+        </div>
+
+        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between h-32">
+          <div className="flex justify-between items-start">
+            <span className="text-sm font-medium text-gray-500">Avaliação média</span>
+            <div className="p-2 bg-yellow-50 text-yellow-600 rounded-lg"><Star size={18} /></div>
+          </div>
+          <span className="text-2xl font-bold text-gray-900">0.0</span>
+        </div>
+
+        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between h-32">
+          <div className="flex justify-between items-start">
+            <span className="text-sm font-medium text-gray-500">Visitas na loja</span>
+            <div className="p-2 bg-purple-50 text-purple-600 rounded-lg"><TrendingUp size={18} /></div>
+          </div>
+          <span className="text-2xl font-bold text-gray-900">0</span>
+        </div>
+      </div>
+
+      {/* ÁREA DO GRÁFICO */}
+      {/* ÁREA DO GRÁFICO */}
+      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm h-96 flex flex-col">
+        <h3 className="text-lg font-semibold text-gray-800 mb-6">Faturamento dos últimos 7 dias</h3>
+        <div className="flex-1 w-full h-full min-h-[250px]">
+          {isLoading ? (
+            <div className="w-full h-full flex items-center justify-center text-gray-400">Carregando gráfico...</div>
+          ) : dashboardData.salesChart && dashboardData.salesChart.length > 0 ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={dashboardData.salesChart} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="colorVendas" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} tickFormatter={(value) => `R$ ${value}`} />
+                <Tooltip 
+                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  formatter={(value) => [`R$ ${value.toFixed(2)}`, 'Faturamento']}
+                />
+                <Area type="monotone" dataKey="vendas" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorVendas)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-gray-400">Sem dados suficientes para o gráfico</div>
+          )}
+        </div>
+      </div>
+
+      {/* GRID INFERIOR: ÚLTIMOS PEDIDOS & TIMELINE */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        {/* Tabela de Últimos Pedidos */}
+        <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="p-6 border-b border-gray-100">
+            <h3 className="text-lg font-semibold text-gray-800">Últimos pedidos</h3>
+          </div>
+          <div className="p-12 text-center text-gray-500 flex flex-col items-center">
+            <ShoppingCart size={40} className="text-gray-300 mb-3" />
+            <p>Nenhum pedido recente</p>
+          </div>
+        </div>
+
+        {/* Timeline de Atividades Recentes */}
+        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+          <h3 className="text-lg font-semibold text-gray-800 mb-6">Atividades recentes</h3>
+          
+          {isLoading ? (
+            <p className="text-sm text-gray-500 text-center py-4">Carregando atividades...</p>
+          ) : dashboardData.recentActivities.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">
+              <ShoppingBag size={32} className="mx-auto mb-2 text-gray-300" />
+              <p className="text-sm">Sua loja ainda não tem atividades</p>
             </div>
-          );
-        })}
-      </div>
-
-      <div className="table-container">
-        <div className="table-toolbar">
-          <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600, color: '#0f172a', marginRight: 'auto', paddingLeft: '8px' }}>
-            Últimos Pedidos
-          </h3>
+          ) : (
+            <div className="space-y-6">
+              {dashboardData.recentActivities.map((item, index) => (
+                <div key={item.id} className="flex gap-4 relative">
+                  {/* Linha vertical conectora */}
+                  {index !== dashboardData.recentActivities.length - 1 && (
+                    <div className="absolute left-5 top-10 bottom-[-24px] w-0.5 bg-gray-100"></div>
+                  )}
+                  
+                  {/* Ícone dinâmico baseado no tipo de ação */}
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 z-10 ${item.type === 'sale' ? 'bg-green-50 text-green-600' : 'bg-blue-50 text-blue-600'}`}>
+                    {item.type === 'sale' ? <ShoppingCart size={18} /> : <RefreshCw size={18} />}
+                  </div>
+                  
+                  {/* Texto da atividade */}
+                  <div className="pt-1">
+                    <p className="text-sm text-gray-900 font-medium leading-tight">{item.text}</p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {new Date(item.date).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Pedido</th>
-              <th>Cliente</th>
-              <th>Valor total</th>
-              <th>Status</th>
-              <th>Data</th>
-              <th style={{ textAlign: 'right' }}>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {recentOrders.length > 0 ? (
-              recentOrders.map((order) => (
-                <tr key={order.id}>
-                  <td style={{ fontWeight: 600, color: '#0f172a' }}>{order.id}</td>
-                  <td>{order.customerName}</td>
-                  <td style={{ fontWeight: 500 }}>{order.totalAmount}</td>
-                  <td>
-                    <select 
-                      value={order.status} 
-                      onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                      className="status-badge"
-                      style={{ border: 'none', cursor: 'pointer', outline: 'none', appearance: 'none' }}
-                    >
-                      <option value="new">Novo</option>
-                      <option value="preparing">Preparando</option>
-                      <option value="completed">Concluído</option>
-                    </select>
-                  </td>
-                  <td>{order.createdAt}</td>
-                  <td style={{ textAlign: 'right' }}>
-                    <button className="action-link" style={{ color: '#64748b' }}>
-                      <Eye size={16} style={{ marginRight: '4px' }} />
-                      Ver detalhes
-                    </button>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="6" style={{ textAlign: 'center', padding: '32px', color: '#64748b' }}>
-                  Nenhum pedido encontrado
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
       </div>
     </div>
   );

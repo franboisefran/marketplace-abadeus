@@ -6,6 +6,7 @@ const MerchantController = require('./controllers/MerchantController');
 const ProductController = require('./controllers/ProductController');
 const StoreController = require('./controllers/StoreController');
 const OrderController = require('./controllers/OrderController');
+const DashboardController = require('./controllers/DashboardController');
 
 const authMiddleware = require('./middlewares/authMiddleware');
 const roleMiddleware = require('./middlewares/roleMiddleware');
@@ -27,7 +28,6 @@ router.get('/products', authMiddleware, (req, res) => {
 });
 
 // MERCHANT & ADMIN ROUTES
-router.get('/merchant/dashboard', authMiddleware, roleMiddleware(['MERCHANT']), MerchantController.getDashboard);
 router.post('/merchant/products', authMiddleware, roleMiddleware(['MERCHANT']), upload.single('image'), ProductController.create);
 router.get('/merchant/products', authMiddleware, roleMiddleware(['MERCHANT']), ProductController.index);
 router.put('/merchant/products/:id', authMiddleware, roleMiddleware(['MERCHANT']), upload.single('image'), ProductController.update);
@@ -39,6 +39,8 @@ router.get('/merchant/my-store', authMiddleware, roleMiddleware(['MERCHANT']), S
 router.get('/merchant/orders', authMiddleware, roleMiddleware(['MERCHANT']), OrderController.index);
 router.put('/merchant/orders/:id/status', authMiddleware, roleMiddleware(['MERCHANT']), OrderController.updateStatus);
 router.post('/checkout', authMiddleware, OrderController.create);
+router.get('/merchant/dashboard/sales', authMiddleware, roleMiddleware(['MERCHANT']), MerchantController.getSalesStats);
+router.get('/merchant/dashboard', authMiddleware, roleMiddleware(['MERCHANT']), DashboardController.getDashboardData);
 
 // ADMIN EXCLUSIVE ROUTES
 // router.delete('/products/:id', authMiddleware, roleMiddleware(['ADMIN']), ProductController.delete);

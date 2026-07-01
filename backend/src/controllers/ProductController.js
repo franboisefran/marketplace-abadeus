@@ -1,4 +1,4 @@
-const prisma = require('../models/User');
+const { prisma } = require('../lib/prisma');
 
 const ProductController = {
   async create(req, res) {

@@ -1,18 +1,12 @@
 const express = require('express');
-const { PrismaClient } = require('@prisma/client');
-const { Pool } = require('pg');
-const { PrismaPg } = require('@prisma/adapter-pg');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
+const { prisma } = require('./src/lib/prisma'); 
+
 const app = express();
 const porta = 3000;
-
-const pool = new Pool({ connectionString: "postgresql://root:root@localhost:5432/marketplace?schema=public" });
-const adapter = new PrismaPg(pool);
-const prisma = new PrismaClient({ adapter });
-
 const JWT_SECRET = 'abadeus_secret_key_2026';
 
 app.use(cors());

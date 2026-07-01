@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const prisma = require('../models/User'); 
+const { prisma } = require('../lib/prisma');
 
 const AuthController = {
   async register(req, res) {

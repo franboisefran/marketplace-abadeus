@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Store, Save, Image as ImageIcon } from 'lucide-react';
 import api from '../services/api';
-import '../styles/Dashboard.css';
 
 const MerchantStore = () => {
   const [loading, setLoading] = useState(false);

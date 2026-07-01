@@ -4,18 +4,19 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register'; 
 import DashboardLayout from './layouts/DashboardLayout';
-import Dashboard from './pages/Dashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import MerchantDashboard from './pages/MerchantDashboard';
 import MerchantProducts from './pages/MerchantProducts';
 import MerchantStore from './pages/MerchantStore';
 import MerchantOrders from './pages/MerchantOrders';
-import './App.css';
+
+import { Toaster } from 'sonner';
 
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <Toaster position="top-right" richColors />
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/register" element={<Register />} />
