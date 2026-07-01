@@ -3,7 +3,7 @@ const { prisma } = require('../lib/prisma');
 const DashboardController = {
   async getDashboardData(req, res) {
     try {
-      const merchantId = req.userId; // Ou req.merchantId, dependendo da sua autenticação
+      const merchantId = req.userId;
 
       if (!merchantId) {
         return res.status(401).json({ error: 'Usuário não autenticado.' });
