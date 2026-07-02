@@ -7,6 +7,7 @@ const ProductController = require('./controllers/ProductController');
 const StoreController = require('./controllers/StoreController');
 const OrderController = require('./controllers/OrderController');
 const DashboardController = require('./controllers/DashboardController');
+const HomeController = require('./controllers/HomeController');
 
 const authMiddleware = require('./middlewares/authMiddleware');
 const roleMiddleware = require('./middlewares/roleMiddleware');
@@ -17,6 +18,10 @@ const upload = require('./middlewares/uploadMiddleware');
 // PUBLIC ROUTES (No token required)
 router.post('/users', validate(registerSchema), AuthController.register);
 router.post('/login', validate(loginSchema), AuthController.login);
+router.get('/home', HomeController.index);
+router.get('/stores', HomeController.listStores);
+router.get('/products/:id', HomeController.getProductDetails);
+router.get('/stores/:id', HomeController.getStoreDetails);
 
 // PROTECTED ROUTES (Token required, any role)
 router.get('/products', authMiddleware, (req, res) => {

@@ -31,8 +31,10 @@ function Login() {
         navigate('/admin/dashboard');
       } else if (userData.role === 'MERCHANT') {
         navigate('/merchant/dashboard');
+      } else if (userData.role === 'CLIENT') {
+        navigate('/'); 
       } else {
-        navigate('/dashboard');
+        navigate('/'); 
       }
       
     } catch (err) {

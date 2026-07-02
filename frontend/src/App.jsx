@@ -9,6 +9,13 @@ import MerchantDashboard from './pages/MerchantDashboard';
 import MerchantProducts from './pages/MerchantProducts';
 import MerchantStore from './pages/MerchantStore';
 import MerchantOrders from './pages/MerchantOrders';
+import StoresClient from './pages/StoresClient';
+import HomeClient from './pages/HomeClient';
+import ProductDetailsClient from './pages/ProductDetailsClient';
+import StoreDetailsClient from './pages/StoreDetailsClient';
+import { CartProvider } from './contexts/CartContext';
+import CartClient from './pages/CartClient';
+import CheckoutClient from './pages/CheckoutClient';
 
 import { Toaster } from 'sonner';
 
@@ -16,64 +23,73 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Toaster position="top-right" richColors />
-        <Routes>
-          <Route path="/" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+        <CartProvider>
+          <Toaster position="top-right" richColors />
+          <Routes>
+            {/* ROTAS PÚBLICAS */}
+            <Route path="/" element={<HomeClient />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/stores" element={<StoresClient />} />
+            <Route path="/product/:id" element={<ProductDetailsClient />} />
+            <Route path="/store/:id" element={<StoreDetailsClient />} />
+            <Route path="/carrinho" element={<CartClient />} />
+            <Route path="/checkout" element={<CheckoutClient />} />
+            
+            {/* Rota do Admin */}
+            <Route path="/admin/dashboard" element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <DashboardLayout>
+                  <AdminDashboard />
+                </DashboardLayout>
+              </ProtectedRoute>
+            } />
+
+            {/* Rotas do Lojista */}
+            <Route path="/merchant/dashboard" element={
+              <ProtectedRoute allowedRoles={['MERCHANT']}>
+                <DashboardLayout>
+                  <MerchantDashboard />
+                </DashboardLayout>
+              </ProtectedRoute>
+            } />
+
+            <Route path="/merchant/products" element={
+              <ProtectedRoute allowedRoles={['MERCHANT']}>
+                <DashboardLayout>
+                  <MerchantProducts />
+                </DashboardLayout>
+              </ProtectedRoute>
+            } />
+
+            <Route path="/merchant/stores" element={
+              <ProtectedRoute allowedRoles={['MERCHANT']}>
+                <DashboardLayout>
+                  <MerchantStore />
+                </DashboardLayout>
+              </ProtectedRoute>
+            } />
+
+            <Route path="/merchant/orders" element={
+              <ProtectedRoute allowedRoles={['MERCHANT']}>
+                <DashboardLayout>
+                  <MerchantOrders />
+                </DashboardLayout>
+              </ProtectedRoute>
+            } />
+
+            {/* Rota do Cliente */}
+            <Route path="/dashboard" element={
+              <ProtectedRoute allowedRoles={['CLIENT']}>
+                <DashboardLayout>
+                  <h1>Painel do cliente</h1>
+                </DashboardLayout>
+              </ProtectedRoute>
+            } />
+            
           
-          {/* Rota do Admin */}
-          <Route path="/admin/dashboard" element={
-            <ProtectedRoute allowedRoles={['ADMIN']}>
-              <DashboardLayout>
-                <AdminDashboard />
-              </DashboardLayout>
-            </ProtectedRoute>
-          } />
-
-          {/* Rotas do Lojista */}
-          <Route path="/merchant/dashboard" element={
-            <ProtectedRoute allowedRoles={['MERCHANT']}>
-              <DashboardLayout>
-                <MerchantDashboard />
-              </DashboardLayout>
-            </ProtectedRoute>
-          } />
-
-          <Route path="/merchant/products" element={
-            <ProtectedRoute allowedRoles={['MERCHANT']}>
-              <DashboardLayout>
-                <MerchantProducts />
-              </DashboardLayout>
-            </ProtectedRoute>
-          } />
-
-          <Route path="/merchant/stores" element={
-            <ProtectedRoute allowedRoles={['MERCHANT']}>
-              <DashboardLayout>
-                <MerchantStore />
-              </DashboardLayout>
-            </ProtectedRoute>
-          } />
-
-          {/* Rota de Pedidos do Lojista */}
-          <Route path="/merchant/orders" element={
-            <ProtectedRoute allowedRoles={['MERCHANT']}>
-              <DashboardLayout>
-                <MerchantOrders />
-              </DashboardLayout>
-            </ProtectedRoute>
-          } />
-
-          {/* Rota do Cliente */}
-          <Route path="/dashboard" element={
-            <ProtectedRoute>
-              <DashboardLayout>
-                <h1>Painel do cliente</h1>
-              </DashboardLayout>
-            </ProtectedRoute>
-          } />
-          
-        </Routes>
+          </Routes>
+        </CartProvider>
       </AuthProvider>
     </BrowserRouter>
   );

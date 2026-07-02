@@ -67,7 +67,7 @@ const OrderController = {
   async create(req, res) {
     try {
       const userId = req.userId;
-      const { items } = req.body;
+      const { items, address } = req.body;
 
       if (!items || items.length === 0) {
         return res.status(400).json({ error: 'O carrinho está vazio' });
@@ -112,6 +112,7 @@ const OrderController = {
             userId,
             total,
             status: 'PENDING',
+            address,
             items: {
               create: orderItemsData
             }
