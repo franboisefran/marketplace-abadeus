@@ -2,6 +2,21 @@ import React, { useState, useEffect } from 'react';
 import ClientNavbar from '../components/ClientNavbar';
 import { Link } from 'react-router-dom';
 
+const categoryMap = {
+  'FOOD_BEVERAGE': 'Alimentos e Bebidas',
+  'CRAFTS_CERAMICS': 'Artes e Artesanato',
+  'BEAUTY_PERSONAL_CARE': 'Beleza e Cuidados Pessoais',
+  'HOME_DECOR': 'Casa e Decoração',
+  'DESIGN_DIGITAL_ARTS': 'Design e Artes Digitais',
+  'BOOKS_STATIONERY': 'Livros e Papelaria',
+  'FASHION_APPAREL': 'Moda e Vestuário',
+  'HEALTH_WELLNESS': 'Saúde e Bem-estar',
+  'GENERAL_SERVICES': 'Serviços Gerais',
+  'TECH_ELECTRONICS': 'Tecnologia e Eletrônicos',
+  'OTHER': 'Outros'
+};
+
+
 export default function HomeClient() {
   const [products, setProducts] = useState([]);
   const [stores, setStores] = useState([]);
@@ -57,20 +72,22 @@ export default function HomeClient() {
                   {/* Banner da loja */}
                   <div className="h-24 bg-gray-200 w-full object-cover">
                     {store.bannerUrl && (
-                      <img src={store.bannerUrl} alt={`Banner da ${store.name}`} className="h-full w-full object-cover" />
+                      <img src={`http://localhost:3000${store.bannerUrl}`} alt={`Banner da ${store.name}`} className="h-full w-full object-cover" />
                     )}
                   </div>
                   <div className="p-4 text-center -mt-10 relative">
                     {/* Logo da loja */}
                     <div className="w-16 h-16 bg-white rounded-full mx-auto border-4 border-white shadow flex items-center justify-center overflow-hidden">
                        {store.logoUrl ? (
-                         <img src={store.logoUrl} alt={`Logo da ${store.name}`} className="h-full w-full object-cover" />
+                          <img src={`http://localhost:3000${store.logoUrl}`} alt={`Logo da ${store.name}`} className="h-full w-full object-cover" />
                        ) : (
                          <span className="text-gray-400 font-bold text-xl">{store.name.charAt(0).toUpperCase()}</span>
                        )}
                     </div>
                     <h3 className="mt-2 text-lg font-semibold text-gray-800">{store.name}</h3>
-                    <p className="text-sm text-gray-500">{store.category || 'Categoria não definida'}</p>
+                    <p className="text-sm text-gray-500">
+                      {categoryMap[store.category] || store.category || 'Categoria não definida'}
+                    </p>
                   </div>
                 </Link>
               ))}
@@ -98,7 +115,7 @@ export default function HomeClient() {
                   {/* Foto do Produto */}
                   <div className="aspect-w-1 aspect-h-1 w-full bg-gray-100 flex items-center justify-center h-48">
                     {product.imageUrl ? (
-                      <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover" />
+                      <img src={`http://localhost:3000${product.imageUrl}`} alt={product.name} className="object-cover w-full h-full" />
                     ) : (
                       <span className="text-gray-400">Sem imagem</span>
                     )}

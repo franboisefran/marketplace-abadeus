@@ -38,7 +38,7 @@ function Login() {
       }
       
     } catch (err) {
-      // 1. Tenta pegar a mensagem bonitinha do Backend
+      // 1. Tenta pegar a mensagem do Backend
       const apiError = err.response?.data?.error || err.response?.data?.erro;
       
       // 2. Tenta pegar mensagens de erro internas do próprio React (ex: userData vazio)
@@ -57,16 +57,21 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
+    <div className="min-h-screen bg-gray-50 flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
         
-        <div className="flex justify-center mb-8">
+        <div className="flex justify-center mb-6">
           <img src={logoMarca} alt="Logo" className="h-24 object-contain" />
         </div>
 
-        <h2 className="text-2xl font-bold text-center text-gray-800 mb-8">
-          Faça login no Marketplace
-        </h2>
+        <div className="text-center mb-8">
+          <h2 className="text-3xl font-extrabold text-gray-900">
+            Faça login
+          </h2>
+          <p className="mt-2 text-sm text-gray-600">
+            Acesse sua conta no Marketplace
+          </p>
+        </div>
 
         <form onSubmit={handleLogin} noValidate className="space-y-5">
           <div>
@@ -79,7 +84,7 @@ function Login() {
               value={email} 
               onChange={(e) => setEmail(e.target.value)} 
               required 
-              className="w-full border border-gray-300 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-blue-500 transition-shadow"
+              className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition"
             />
           </div>
 
@@ -94,11 +99,11 @@ function Login() {
                 value={password} 
                 onChange={(e) => setPassword(e.target.value)} 
                 required 
-                className="w-full border border-gray-300 rounded-lg pl-4 pr-11 py-2.5 outline-none focus:ring-2 focus:ring-blue-500 transition-shadow"
+                className="w-full border border-gray-300 rounded-lg pl-4 pr-11 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition"
               />
               <button 
                 type="button" 
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors" 
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none" 
                 onClick={() => setShowPassword(!showPassword)}
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
@@ -120,8 +125,8 @@ function Login() {
           </div>
 
           {error && (
-            <div className="flex items-center gap-2 bg-red-50 text-red-600 p-3 rounded-lg text-sm border border-red-100">
-              <AlertCircle size={18} className="shrink-0" />
+            <div className="mt-4 p-4 bg-red-50 text-red-700 rounded-lg flex items-center gap-2 text-sm border border-red-100">
+              <AlertCircle size={18} className="flex-shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -129,15 +134,23 @@ function Login() {
           <button 
             type="submit" 
             disabled={isLoading}
-            className="w-full bg-blue-600 text-white font-semibold rounded-lg py-3 hover:bg-blue-700 transition-colors disabled:opacity-70 disabled:cursor-not-allowed mt-2"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition-colors mt-2 disabled:opacity-70 disabled:cursor-not-allowed flex justify-center items-center"
           >
-            {isLoading ? 'Entrando...' : 'Login'}
+            {isLoading ? (
+              <span className="flex items-center gap-2">
+                <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Entrando...
+              </span>
+            ) : 'Login'}
           </button>
         </form>
 
         <p className="text-center text-sm text-gray-600 mt-8">
           Ainda não tem uma conta?{' '}
-          <Link to="/register" className="text-blue-600 font-semibold hover:underline">
+          <Link to="/register" className="font-bold text-blue-600 hover:underline">
             Cadastre-se
           </Link>
         </p>

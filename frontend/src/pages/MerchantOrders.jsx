@@ -21,7 +21,7 @@ const MerchantOrders = () => {
       const response = await api.get('/merchant/orders');
       setOrders(response.data?.orders || []);
     } catch (error) {
-      toast.error('Erro ao carregar pedidos');
+      toast.error('Erro ao carregar pedidos. Tente novamente mais tarde!');
       setOrders([]);
     } finally {
       setLoading(false);
@@ -46,30 +46,33 @@ const MerchantOrders = () => {
   });
 
   return (
-    <div className="pt-6 text-left">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Pedidos</h1>
-        <p className="text-gray-500">Acompanhe e gerencie as vendas da sua loja</p>
+    <div className="pt-4 pb-12 text-left space-y-8 max-w-7xl mx-auto">
+      
+      {/* CABEÇALHO */}
+      <div>
+        <h1 className="text-3xl font-extrabold text-gray-900">Pedidos</h1>
+        <p className="text-gray-500 mt-1">Acompanhe e gerencie as vendas da sua loja</p>
       </div>
 
-      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm mb-6">
-        <div className="flex justify-between items-center mb-6 flex-wrap gap-4">
-          <h3 className="text-lg font-semibold text-gray-800">Histórico de pedidos</h3>
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+        {/* Barra de Filtros e Busca */}
+        <div className="p-6 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <h3 className="text-lg font-bold text-gray-900">Histórico de pedidos</h3>
           
-          <div className="flex gap-4 items-center">
-            <div className="relative">
+          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+            <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
               <input 
                 type="text" 
-                placeholder="Buscar..." 
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none w-64"
+                placeholder="Buscar pedido ou cliente" 
+                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-shadow text-sm"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
 
             <select 
-              className="pl-4 pr-8 py-2 border border-gray-300 rounded-lg outline-none cursor-pointer"
+              className="px-4 py-2.5 border border-gray-300 rounded-xl outline-none cursor-pointer text-sm focus:ring-2 focus:ring-blue-500 transition-shadow bg-white"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
             >
@@ -82,51 +85,68 @@ const MerchantOrders = () => {
           </div>
         </div>
         
+        {/* Tabela ou Empty State */}
         {loading ? (
-          <div className="text-center py-12 text-gray-500">Carregando...</div>
+          <div className="text-center py-16 text-gray-500 flex items-center justify-center bg-gray-50/50">
+             <svg className="animate-spin h-8 w-8 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+             </svg>
+          </div>
         ) : filteredOrders.length === 0 ? (
-          <div className="text-center py-12 text-gray-500">
-            <Package size={48} className="mx-auto mb-4 text-gray-300" />
-            <p>Nenhum pedido encontrado</p>
+          <div className="p-16 text-center text-gray-500 flex flex-col items-center justify-center bg-gray-50/50">
+            <Package size={56} className="mb-4 text-gray-300" />
+            <p className="text-lg font-medium text-gray-600">Nenhum pedido encontrado</p>
+            <p className="text-sm text-gray-400 mt-1">Nenhuma venda corresponde aos filtros selecionados</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left">
+            <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-gray-100">
-                  <th className="py-3 px-4 font-semibold text-gray-600">ID</th>
-                  <th className="py-3 px-4 font-semibold text-gray-600">CLIENTE</th>
-                  <th className="py-3 px-4 font-semibold text-gray-600">DATA</th>
-                  <th className="py-3 px-4 font-semibold text-gray-600 text-right">TOTAL</th>
-                  <th className="py-3 px-4 font-semibold text-gray-600">STATUS</th>
-                  <th className="py-3 px-4 font-semibold text-gray-600 text-center">AÇÕES</th>
+                <tr className="bg-gray-50 text-gray-500 text-xs font-bold uppercase tracking-wider border-b border-gray-100">
+                  <th className="p-4 pl-6">ID</th>
+                  <th className="p-4">CLIENTE</th>
+                  <th className="p-4">DATA</th>
+                  <th className="p-4 text-right">TOTAL</th>
+                  <th className="p-4 text-center">STATUS</th>
+                  <th className="p-4 text-center pr-6">AÇÕES</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 text-sm">
                 {filteredOrders.map((order) => (
-                  <tr key={order.id}>
-                    <td className="py-4 px-4 font-bold text-gray-700">#{order.id}</td>
-                    <td className="py-4 px-4 font-medium text-gray-900">{order.customerName}</td>
-                    <td className="py-4 px-4 text-gray-600">{new Date(order.createdAt).toLocaleDateString('pt-BR')}</td>
-                    <td className="py-4 px-4 text-right font-semibold text-gray-700">{order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                    <td className="py-4 px-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                        order.status === 'PENDING' ? 'bg-yellow-100 text-yellow-700' :
-                        order.status === 'PAID' ? 'bg-green-100 text-green-700' :
-                        order.status === 'SHIPPED' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                  <tr key={order.id} className="hover:bg-gray-50/70 transition-colors">
+                    <td className="p-4 pl-6 font-bold text-gray-700">#{order.id}</td>
+                    <td className="p-4 font-bold text-gray-900">{order.customerName}</td>
+                    <td className="p-4 text-gray-600">{new Date(order.createdAt).toLocaleDateString('pt-BR')}</td>
+                    <td className="p-4 text-right font-bold text-gray-900">{order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td className="p-4 text-center">
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${
+                        order.status === 'PENDING' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+                        order.status === 'PAID' ? 'bg-green-50 text-green-700 border-green-200' :
+                        order.status === 'SHIPPED' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-gray-50 text-gray-700 border-gray-200'
                       }`}>
                         {order.status === 'PENDING' ? 'Pendente' : order.status === 'PAID' ? 'Pago' : order.status === 'SHIPPED' ? 'Enviado' : 'Cancelado'}
                       </span>
                     </td>
-                    <td className="py-4 px-4">
-                      <div className="flex gap-2 justify-center">
-                        <select className="border border-gray-300 rounded px-2 py-1 text-sm outline-none" value={order.status} onChange={(e) => updateOrderStatus(order.id, e.target.value)}>
+                    <td className="p-4 pr-6">
+                      <div className="flex gap-2 justify-center items-center">
+                        <select 
+                          className="bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-medium outline-none cursor-pointer hover:border-gray-300 transition-colors" 
+                          value={order.status} 
+                          onChange={(e) => updateOrderStatus(order.id, e.target.value)}
+                        >
                           <option value="PENDING">Pendente</option>
                           <option value="PAID">Pago</option>
                           <option value="SHIPPED">Enviado</option>
                           <option value="CANCELED">Cancelado</option>
                         </select>
-                        <button onClick={() => { setSelectedOrder(order); setIsModalOpen(true); }} className="p-2 hover:bg-gray-100 rounded-lg text-blue-600"><Eye size={16} /></button>
+                        <button 
+                          onClick={() => { setSelectedOrder(order); setIsModalOpen(true); }} 
+                          className="p-1.5 bg-white border border-gray-200 hover:border-blue-300 hover:bg-blue-50 shadow-sm rounded-lg text-blue-600 transition-all"
+                          title="Ver detalhes"
+                        >
+                          <Eye size={16} />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -137,25 +157,47 @@ const MerchantOrders = () => {
         )}
       </div>
 
+      {/* MODAL DE DETALHES DO PEDIDO */}
       {isModalOpen && selectedOrder && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold">Pedido #{selectedOrder.id}</h3>
-              <button onClick={() => setIsModalOpen(false)}><X size={24} /></button>
+        <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 relative animate-in fade-in zoom-in duration-200">
+            <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
+              <h3 className="text-2xl font-extrabold text-gray-900">Pedido #{selectedOrder.id}</h3>
+              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-700 hover:bg-gray-100 p-2 rounded-full transition-colors">
+                <X size={24} />
+              </button>
             </div>
-            <div className="space-y-4">
-              <p><strong>Cliente:</strong> {selectedOrder.customerName}</p>
-              <div className="border-t pt-4">
-                {selectedOrder.items.map((item, i) => (
-                  <div key={i} className="flex justify-between py-1">
-                    <span>{item.quantity}x {item.name}</span>
-                    <span>{(item.price * item.quantity).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
-                  </div>
-                ))}
+            
+            <div className="space-y-6">
+              <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                <p className="text-sm text-gray-500 mb-1">Cliente</p>
+                <p className="font-bold text-gray-900">{selectedOrder.customerName}</p>
+                <p className="text-sm text-gray-500">{selectedOrder.customerEmail}</p>
               </div>
-              <div className="border-t pt-4 font-bold text-lg text-right">
-                Total: {selectedOrder.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+
+              <div>
+                <h4 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Itens do pedido</h4>
+                <div className="border border-gray-100 rounded-xl overflow-hidden">
+                  <div className="divide-y divide-gray-100">
+                    {selectedOrder.items.map((item, i) => (
+                      <div key={i} className="flex justify-between items-center p-4 bg-white">
+                        <div className="flex flex-col">
+                          <span className="font-medium text-gray-900">{item.name}</span>
+                          <span className="text-xs text-gray-500">Qtd: {item.quantity} un.</span>
+                        </div>
+                        <span className="font-medium text-gray-700">
+                          {(item.price * item.quantity).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="bg-gray-50 p-4 flex justify-between items-center border-t border-gray-100">
+                    <span className="font-bold text-gray-700">Total</span>
+                    <span className="text-xl font-extrabold text-blue-600">
+                      {selectedOrder.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
