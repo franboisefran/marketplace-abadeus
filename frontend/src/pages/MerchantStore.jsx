@@ -3,6 +3,7 @@ import { Save, Image as ImageIcon, Camera, X, Check, ZoomIn, Bold, Italic, Under
 import { toast } from 'sonner';
 import Cropper from 'react-easy-crop';
 import api from '../services/api';
+import { formatPhoneNumber, stripHtml } from '../utils/formatters';
 
 // --- IMPORTAÇÕES DO TIPTAP ---
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -119,17 +120,6 @@ const readFile = (file) => {
     reader.readAsDataURL(file);
   });
 };
-
-const formatPhoneNumber = (val) => {
-  if (!val) return '';
-  let v = val.replace(/\D/g, '').slice(0, 11);
-  if (v.length > 2) {
-    v = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
-  } else if (v.length > 0) {
-    v = `(${v}`;
-  }
-  return v;
-};
 // ------------------------------------------------------
 
 const MerchantStore = () => {
@@ -153,6 +143,14 @@ const MerchantStore = () => {
     category: '', instagram: '', productionTime: '',
     businessHours: '', existingLogoUrl: '', existingBannerUrl: ''
   });
+
+  // Limpeza de memória dos previews gerados por cortes
+  useEffect(() => {
+    return () => {
+      if (previewLogo && previewLogo.startsWith('blob:')) URL.revokeObjectURL(previewLogo);
+      if (previewBanner && previewBanner.startsWith('blob:')) URL.revokeObjectURL(previewBanner);
+    };
+  }, [previewLogo, previewBanner]);
 
   useEffect(() => {
     const fetchStoreData = async () => {
@@ -209,9 +207,11 @@ const MerchantStore = () => {
       const { file, previewUrl } = await getCroppedImg(cropState.imageSrc, croppedAreaPixels);
       
       if (cropState.type === 'logo') {
+        if (previewLogo && previewLogo.startsWith('blob:')) URL.revokeObjectURL(previewLogo);
         setLogoFile(file);
         setPreviewLogo(previewUrl);
       } else {
+        if (previewBanner && previewBanner.startsWith('blob:')) URL.revokeObjectURL(previewBanner);
         setBannerFile(file);
         setPreviewBanner(previewUrl);
       }
@@ -225,7 +225,8 @@ const MerchantStore = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (!formData.description || formData.description === '<p></p>') {
+    // Validação correta para o Tiptap
+    if (!stripHtml(formData.description)) {
       toast.error('Por favor, preencha o campo de descrição da loja');
       return;
     }

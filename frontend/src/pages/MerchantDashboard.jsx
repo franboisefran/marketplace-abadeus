@@ -5,8 +5,7 @@ import api from '../services/api';
 import AttentionCards from "../components/AttentionCards";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
-const DashboardSidebar = () => {
-  // Ajustamos o estado inicial para espelhar EXATAMENTE o que vem do backend
+const MerchantDashboard = () => {
   const [dashboardData, setDashboardData] = useState({
     metrics: {
       activeProducts: 0,
@@ -31,7 +30,6 @@ const DashboardSidebar = () => {
       setIsLoading(true);
       const response = await api.get('/merchant/dashboard');
       
-      // Mesclamos os dados recebidos com o estado padrão para evitar erros se faltar algo
       setDashboardData(prev => ({
         ...prev,
         ...response.data
@@ -44,7 +42,6 @@ const DashboardSidebar = () => {
     }
   };
 
-  // Funções de formatação de status
   const getStatusStyle = (status) => {
     switch (status) {
       case 'PENDING': return 'bg-yellow-50 text-yellow-700 border-yellow-200';
@@ -82,7 +79,7 @@ const DashboardSidebar = () => {
         />
       )}
 
-      {/* CARDS DE RESUMO (Agora lendo de dashboardData.metrics) */}
+      {/* CARDS DE RESUMO */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between h-32 hover:shadow-md transition-shadow">
           <div className="flex justify-between items-start">
@@ -154,7 +151,7 @@ const DashboardSidebar = () => {
       {/* GRID INFERIOR: ÚLTIMOS PEDIDOS & TIMELINE */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* Tabela de Últimos Pedidos */}
+        {/* Tabela de últimos pedidos */}
         <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
           <div className="p-6 border-b border-gray-100">
             <h3 className="text-lg font-bold text-gray-900">Últimos pedidos</h3>
@@ -175,8 +172,8 @@ const DashboardSidebar = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 text-sm">
-                  {dashboardData.orders.map((order, idx) => (
-                    <tr key={idx} className="hover:bg-gray-50/70 transition-colors">
+                  {dashboardData.orders.map((order) => (
+                    <tr key={order.id} className="hover:bg-gray-50/70 transition-colors">
                       <td className="p-4 pl-6 font-bold text-gray-900">{order.id}</td>
                       <td className="p-4 text-gray-600">{order.customerName || 'Cliente Anônimo'}</td>
                       <td className="p-4 text-gray-500">{order.createdAt}</td>
@@ -195,12 +192,12 @@ const DashboardSidebar = () => {
             <div className="p-12 text-center text-gray-500 flex flex-col items-center justify-center flex-grow">
               <ShoppingCart size={40} className="text-gray-300 mb-3" />
               <p className="font-medium text-gray-600">Nenhum pedido recente</p>
-              <p className="text-sm text-gray-400 mt-1">Os pedidos aparecerão aqui em breve.</p>
+              <p className="text-sm text-gray-400 mt-1">Os pedidos aparecerão aqui em breve</p>
             </div>
           )}
         </div>
 
-        {/* Timeline de Atividades Recentes */}
+        {/* Timeline de atividades recentes */}
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
           <h3 className="text-lg font-bold text-gray-900 mb-6 border-b border-gray-100 pb-4">Atividades recentes</h3>
           
@@ -244,4 +241,4 @@ const DashboardSidebar = () => {
   );
 };
 
-export default DashboardSidebar;
+export default MerchantDashboard;

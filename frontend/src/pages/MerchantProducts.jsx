@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ShoppingBag, Plus, Save, X, Edit, Trash2, Image as ImageIcon, Search, Bold, Italic, Underline as UnderlineIcon, List, ListOrdered } from 'lucide-react';
 import api from '../services/api';
 import { toast } from 'sonner';
+import { formatPrice, stripHtml } from '../utils/formatters';
 
 // --- IMPORTAÇÕES DO TIPTAP ---
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -94,13 +95,32 @@ const MerchantProducts = () => {
     existingImageUrl: ''
   });
 
+  // Limpeza de memória do previewImage
   useEffect(() => {
-    fetchProducts();
-  }, []);
+    return () => {
+      if (previewImage && previewImage.startsWith('blob:')) {
+        URL.revokeObjectURL(previewImage);
+      }
+    };
+  }, [previewImage]);
+
+  // Debounce para os filtros no backend
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      fetchProducts();
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchTerm, statusFilter]);
 
   const fetchProducts = async () => {
     try {
-      const response = await api.get('/merchant/products');
+      const response = await api.get('/merchant/products', {
+        params: {
+          search: searchTerm || undefined,
+          status: statusFilter === 'ALL' ? undefined : statusFilter
+        }
+      });
       setProducts(response.data?.products || []);
     } catch (error) {
       if (error.response?.status !== 401) {
@@ -114,12 +134,7 @@ const MerchantProducts = () => {
     let { name, value } = e.target;
 
     if (name === 'price') {
-      value = value.replace(/\D/g, ''); 
-      if (value !== '') {
-        value = (Number(value) / 100).toFixed(2) + '';
-        value = value.replace('.', ',');
-        value = value.replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
-      }
+      value = formatPrice(value);
     } 
     else if (name === 'stock') {
       value = value.replace(/\D/g, ''); 
@@ -131,6 +146,9 @@ const MerchantProducts = () => {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (previewImage && previewImage.startsWith('blob:')) {
+        URL.revokeObjectURL(previewImage);
+      }
       setImageFile(file);
       setPreviewImage(URL.createObjectURL(file)); 
     }
@@ -166,7 +184,8 @@ const MerchantProducts = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (!formData.description || formData.description === '<p></p>') {
+    // Validação corrigida para o Tiptap
+    if (!stripHtml(formData.description)) {
       toast.error('Por favor, preencha a descrição do produto!');
       return;
     }
@@ -221,12 +240,6 @@ const MerchantProducts = () => {
       toast.error('Erro ao excluir produto. Tente novamente!');
     }
   };
-
-  const filteredProducts = products.filter(product => {
-    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'ALL' || product.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
 
   return (
     <div className="pt-4 pb-12 text-left space-y-8 max-w-7xl mx-auto">
@@ -287,7 +300,7 @@ const MerchantProducts = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 text-sm">
-                {filteredProducts.map((product) => (
+                {products.map((product) => (
                   <tr key={product.id} className="hover:bg-gray-50/70 transition-colors">
                     <td className="p-4 pl-6">
                       <div className="w-14 h-14 rounded-xl bg-gray-100 overflow-hidden border border-gray-200 flex items-center justify-center">
@@ -340,7 +353,6 @@ const MerchantProducts = () => {
             </div>
             
             <form onSubmit={handleSubmit}>
-              {/* Layout principal do formulário: 2 colunas no topo */}
               <div className="flex flex-col md:flex-row gap-6">
                 
                 {/* Coluna 1: Imagem (Esquerda) */}
@@ -365,7 +377,6 @@ const MerchantProducts = () => {
                 {/* Coluna 2: Informações principais (Direita) */}
                 <div className="w-full md:w-7/12 space-y-4">
                   
-                  {/* Nome da peça */}
                   <div>
                     <label className="block text-sm font-bold text-gray-700 mb-1">Nome da peça *</label>
                     <input 
@@ -378,7 +389,6 @@ const MerchantProducts = () => {
                     />
                   </div>
                   
-                  {/* Preços: Grid para ficarem perfeitamente lado a lado */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-bold text-gray-700 mb-1">Preço *</label>
@@ -396,7 +406,6 @@ const MerchantProducts = () => {
                       </div>
                     </div>
 
-                    {/* Preço Promocional */}
                     <div>
                       <label className="block text-sm font-bold text-gray-700 mb-1 truncate" title="Preço promocional">
                         Preço promocional
@@ -418,7 +427,6 @@ const MerchantProducts = () => {
                     </div>
                   </div>
 
-                  {/* Estoque */}
                   <div className="w-1/2 pr-2">
                     <label className="block text-sm font-bold text-gray-700 mb-1">Estoque *</label>
                     <input 
@@ -435,7 +443,6 @@ const MerchantProducts = () => {
                 </div>
               </div>
 
-              {/* Linha de baixo: Descrição ocupando tudo */}
               <div className="mt-6">
                 <label className="block text-sm font-bold text-gray-700 mb-1">Descrição</label>
                 <RichTextEditor 
@@ -445,7 +452,6 @@ const MerchantProducts = () => {
                 />
               </div>
 
-              {/* Botões do Rodapé */}
               <div className="flex gap-3 pt-6 mt-6 border-t border-gray-100 justify-end">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-6 py-3 font-semibold border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors">
                   Cancelar
