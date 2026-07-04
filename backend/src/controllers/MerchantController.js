@@ -14,19 +14,20 @@ const MerchantController = {
       startOfDay.setHours(0, 0, 0, 0);
       
       const todayOrders = await prisma.order.count({
-        where: { merchantId, createdAt: { gte: startOfDay } }
+        where: { items: { some: { product: { merchantId } } }, createdAt: { gte: startOfDay } }
       });
 
       const recentOrdersRaw = await prisma.order.findMany({
-        where: { merchantId },
+        where: { items: { some: { product: { merchantId } } } },
         orderBy: { createdAt: 'desc' },
+        include: { user: { select: { name: true } } },
         take: 5
       });
 
       const recentOrders = recentOrdersRaw.map(order => ({
-        id: `#${order.orderNumber}`,
-        customerName: order.customerName,
-        totalAmount: `R$ ${order.totalAmount.toFixed(2).replace('.', ',')}`,
+        id: `#${order.id}`,
+        customerName: order.user?.name || 'Anônimo',
+        totalAmount: `R$ ${order.total.toFixed(2).replace('.', ',')}`,
         status: order.status,
         createdAt: new Intl.DateTimeFormat('pt-BR', { 
           day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' 
@@ -58,10 +59,10 @@ const MerchantController = {
 
       const orders = await prisma.order.findMany({
         where: { 
-          merchantId, 
+          items: { some: { product: { merchantId } } }, 
           createdAt: { gte: sevenDaysAgo } 
         },
-        select: { createdAt: true, totalAmount: true }
+        select: { createdAt: true, total: true }
       });
 
       const days = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -69,7 +70,7 @@ const MerchantController = {
       
       orders.forEach(order => {
         const dayName = days[new Date(order.createdAt).getDay()];
-        salesMap[dayName] = (salesMap[dayName] || 0) + order.totalAmount;
+        salesMap[dayName] = (salesMap[dayName] || 0) + order.total;
       });
 
       const formattedData = days.map(day => ({
@@ -92,7 +93,10 @@ const MerchantController = {
       const merchantId = parseInt(req.userId, 10);
 
       const order = await prisma.order.updateMany({
-        where: { id: parseInt(id, 10), merchantId },
+        where: { 
+          id: parseInt(id, 10), 
+          items: { some: { product: { merchantId } } } 
+        },
         data: { status }
       });
 

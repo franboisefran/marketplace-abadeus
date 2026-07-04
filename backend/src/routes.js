@@ -9,6 +9,7 @@ const OrderController = require('./controllers/OrderController');
 const DashboardController = require('./controllers/DashboardController');
 const HomeController = require('./controllers/HomeController');
 const UserController = require('./controllers/UserController');
+const AdminController = require('./controllers/AdminController');
 
 const authMiddleware = require('./middlewares/authMiddleware');
 const roleMiddleware = require('./middlewares/roleMiddleware');
@@ -58,6 +59,12 @@ router.post('/orders', authMiddleware, roleMiddleware(['CLIENT']), OrderControll
 router.get('/orders/my-orders', authMiddleware, roleMiddleware(['CLIENT']), OrderController.listMyOrders);
 
 // ADMIN EXCLUSIVE ROUTES
-// router.delete('/products/:id', authMiddleware, roleMiddleware(['ADMIN']), ProductController.delete);
+router.get('/admin/dashboard', authMiddleware, roleMiddleware(['ADMIN']), AdminController.getDashboardStats);
+router.get('/admin/clients', authMiddleware, roleMiddleware(['ADMIN']), AdminController.listClients);
+router.get('/admin/clients/:id', authMiddleware, roleMiddleware(['ADMIN']), AdminController.getClientDetails);
+router.get('/admin/stores', authMiddleware, roleMiddleware(['ADMIN']), AdminController.listStores);
+router.get('/admin/stores/:id', authMiddleware, roleMiddleware(['ADMIN']), AdminController.getStoreDetails);
+router.get('/admin/orders', authMiddleware, roleMiddleware(['ADMIN']), AdminController.listOrders);
+router.get('/admin/orders/:id', authMiddleware, roleMiddleware(['ADMIN']), AdminController.getOrderDetails);
 
 module.exports = router;
