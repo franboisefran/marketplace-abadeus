@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import ClientNavbar from '../components/ClientNavbar';
 import { Package, Calendar } from 'lucide-react';
+import api from '../services/api';
+import { getImageUrl } from '../utils/formatters';
 
 export default function OrdersClient() {
   const [orders, setOrders] = useState([]);
@@ -9,20 +11,8 @@ export default function OrdersClient() {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-
-        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-        
-        const response = await fetch('http://localhost:3000/api/orders/my-orders', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        
-        const data = await response.json();
-        
-        if (response.ok) {
-          setOrders(data);
-        } else {
-          console.error(data.error);
-        }
+        const response = await api.get('/orders/my-orders');
+        setOrders(response.data || []);
       } catch (err) {
         console.error('Erro ao buscar histórico:', err);
       } finally {
@@ -86,7 +76,7 @@ export default function OrdersClient() {
                     <div key={item.id} className="py-4 flex items-center gap-4">
                       <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
                         {item.product?.imageUrl ? (
-                          <img src={`http://localhost:3000${item.product.imageUrl}`} alt={item.product.name} className="w-full h-full object-cover" />
+                          <img src={getImageUrl(item.product.imageUrl)} alt={item.product.name} className="w-full h-full object-cover" />
                         ) : (
                           <Package className="w-full h-full p-4 text-gray-300" />
                         )}

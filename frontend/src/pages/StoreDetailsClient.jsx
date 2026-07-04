@@ -3,6 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import ClientNavbar from '../components/ClientNavbar';
 import { Store, Star, X, MessageSquare } from 'lucide-react';
 import api from '../services/api';
+import { toast } from 'sonner';
+import { getImageUrl } from '../utils/formatters';
 
 const categoryMap = {
   'FOOD_BEVERAGE': 'Alimentos e Bebidas',
@@ -21,14 +23,14 @@ const categoryMap = {
 export default function StoreDetailsClient() {
   const { id } = useParams();
   
-  // Loja e Produtos
+  // Loja e produtos
   const [store, setStore] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Avaliações
   const [reviewsData, setReviewsData] = useState({ reviews: [], totalReviews: 0, averageRating: 0 });
   
-  // Modal de Avaliação
+  // Modal de avaliação
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
@@ -36,10 +38,9 @@ export default function StoreDetailsClient() {
   const [submittingReview, setSubmittingReview] = useState(false);
 
   useEffect(() => {
-    fetch(`http://localhost:3000/api/stores/${id}`)
-      .then(res => res.json())
-      .then(data => {
-        setStore(data);
+    api.get(`/stores/${id}`)
+      .then(response => {
+        setStore(response.data);
         setLoading(false);
       })
       .catch(err => {
@@ -51,11 +52,10 @@ export default function StoreDetailsClient() {
   }, [id]);
 
   const fetchReviews = () => {
-    fetch(`http://localhost:3000/api/stores/${id}/reviews`)
-      .then(res => res.json())
-      .then(data => {
-        if (!data.error) {
-          setReviewsData(data);
+    api.get(`/stores/${id}/reviews`)
+      .then(response => {
+        if (!response.data.error) {
+          setReviewsData(response.data);
         }
       })
       .catch(err => console.error('Erro ao buscar avaliações:', err));
@@ -64,24 +64,22 @@ export default function StoreDetailsClient() {
   const handleSubmitReview = async (e) => {
     e.preventDefault();
     if (rating === 0) {
-      alert('Por favor, selecione uma nota de 1 a 5 estrelas!');
+      toast.warning('Por favor, selecione uma nota de 1 a 5 estrelas');
       return;
     }
 
     setSubmittingReview(true);
 
     try {
-
       await api.post(`/stores/${id}/reviews`, { rating, comment });
-
-      alert('Avaliação enviada com sucesso!');
+      toast.success('Avaliação enviada com sucesso!');
       setIsReviewModalOpen(false);
       setRating(0);
       setComment('');
       fetchReviews();
     } catch (error) {
       console.error('Erro:', error);
-      alert(error.response?.data?.error || 'Erro ao enviar a avaliação. Tente novamente!');
+      toast.error(error.response?.data?.error || 'Erro ao enviar a avaliação. Tente novamente!');
     } finally {
       setSubmittingReview(false);
     }
@@ -113,12 +111,12 @@ export default function StoreDetailsClient() {
     <div className="min-h-screen bg-gray-50">
       <ClientNavbar />
 
-      {/* Cabeçalho da loja (Banner + Logo) */}
+      {/* Cabeçalho da loja (banner+logo) */}
       <div className="bg-white border-b border-gray-200 pb-8">
         {/* Banner */}
         <div className="h-48 md:h-64 bg-gray-200 w-full relative">
           {store.bannerUrl ? (
-            <img src={`http://localhost:3000${store.bannerUrl}`} alt="Banner" className="w-full h-full object-cover" />
+            <img src={getImageUrl(store.bannerUrl)} alt="Banner" className="w-full h-full object-cover" />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
           )}
@@ -129,7 +127,7 @@ export default function StoreDetailsClient() {
           {/* Logo */}
           <div className="w-32 h-32 sm:w-40 sm:h-40 bg-white rounded-full border-4 border-white shadow-lg flex items-center justify-center overflow-hidden z-10">
              {store.logoUrl ? (
-               <img src={`http://localhost:3000${store.logoUrl}`} alt="Logo" className="w-full h-full object-cover" />
+               <img src={getImageUrl(store.logoUrl)} alt="Logo" className="w-full h-full object-cover" />
              ) : (
                <Store size={48} className="text-gray-400" />
              )}
@@ -139,7 +137,7 @@ export default function StoreDetailsClient() {
             {store.name}
           </h1>
           
-          {/* Média de Avaliações */}
+          {/* Média de avaliações */}
           {reviewsData.totalReviews > 0 && (
             <div className="flex items-center mt-2 gap-1.5 bg-yellow-50 px-3 py-1 rounded-full border border-yellow-100">
               <Star className="text-yellow-500 fill-yellow-500" size={16} />
@@ -185,7 +183,7 @@ export default function StoreDetailsClient() {
                 <div className="aspect-w-1 aspect-h-1 w-full bg-gray-100 flex items-center justify-center h-48">
                   {/* Imagem do produto */}
                   {product.imageUrl ? (
-                    <img src={`http://localhost:3000${product.imageUrl}`} alt={product.name} className="h-full w-full object-cover" />
+                    <img src={getImageUrl(product.imageUrl)} alt={product.name} className="h-full w-full object-cover" />
                   ) : (
                     <span className="text-gray-400">Sem imagem</span>
                   )}
@@ -197,7 +195,7 @@ export default function StoreDetailsClient() {
                   </h3>
                   <div className="mt-auto flex items-center justify-between">
                     
-                    {/* Área do Preço */}
+                    {/* Área do preço */}
                     <div>
                       {product.discountPrice ? (
                         <div className="flex flex-col">
@@ -231,7 +229,7 @@ export default function StoreDetailsClient() {
         )}
       </div>
 
-      {/* Seção de Avaliações */}
+      {/* Seção de avaliações */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <div className="flex items-center justify-between border-b pb-4 mb-6">
           <h2 className="text-2xl font-bold text-gray-800">Avaliações da loja</h2>
@@ -256,7 +254,7 @@ export default function StoreDetailsClient() {
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden">
                       {review.user?.avatarUrl ? (
-                        <img src={`http://localhost:3000${review.user.avatarUrl}`} alt="Avatar" className="w-full h-full object-cover" />
+                        <img src={getImageUrl(review.user.avatarUrl)} alt="Avatar" className="w-full h-full object-cover" />
                       ) : (
                         <span className="text-gray-500 font-bold">{review.user?.name?.charAt(0)}</span>
                       )}
@@ -295,7 +293,7 @@ export default function StoreDetailsClient() {
             </button>
             
             <h3 className="text-xl font-bold text-gray-900 mb-1">Avaliar {store.name}</h3>
-            <p className="text-sm text-gray-500 mb-6">Compartilhe sua experiência com outros clientes.</p>
+            <p className="text-sm text-gray-500 mb-6">Compartilhe sua experiência com outros clientes</p>
 
             <form onSubmit={handleSubmitReview}>
               {/* Estrelas */}

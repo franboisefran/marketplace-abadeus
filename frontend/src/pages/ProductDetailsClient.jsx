@@ -3,6 +3,9 @@ import { useParams, Link } from 'react-router-dom';
 import ClientNavbar from '../components/ClientNavbar';
 import { ShoppingCart, Store } from 'lucide-react';
 import { CartContext } from '../contexts/CartContext';
+import api from '../services/api';
+import { toast } from 'sonner';
+import { getImageUrl } from '../utils/formatters';
 
 export default function ProductDetailsClient() {
   const { id } = useParams();
@@ -12,10 +15,9 @@ export default function ProductDetailsClient() {
   const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
-    fetch(`http://localhost:3000/api/products/${id}`)
-      .then(res => res.json())
-      .then(data => {
-        setProduct(data);
+    api.get(`/products/${id}`)
+      .then(response => {
+        setProduct(response.data);
         setLoading(false);
       })
       .catch(err => {
@@ -26,7 +28,7 @@ export default function ProductDetailsClient() {
 
   const handleAddToCart = () => {
     addToCart(product, quantity);
-    alert(`Adicionado ${quantity}x ${product.name} ao carrinho!`);
+    toast.success(`Adicionado ${quantity}x "${product.name}" ao carrinho!`);
   };
 
   if (loading) {
@@ -75,7 +77,7 @@ export default function ProductDetailsClient() {
           <div className="w-full md:w-1/2 bg-gray-100 flex items-center justify-center p-8 min-h-[400px]">
             {product.imageUrl ? (
               <img 
-                src={`http://localhost:3000${product.imageUrl}`} 
+                src={getImageUrl(product.imageUrl)} 
                 alt={product.name} 
                 className="max-w-full max-h-[500px] object-contain rounded-lg shadow-sm"
               />
@@ -94,7 +96,7 @@ export default function ProductDetailsClient() {
             {store && (
               <Link to={`/store/${store.id}`} className="text-sm text-blue-600 font-semibold mb-2 hover:underline flex items-center gap-2">
                 {store.logoUrl ? (
-                   <img src={`http://localhost:3000${store.logoUrl}`} alt="Logo" className="w-6 h-6 rounded-full border border-gray-200 object-cover" />
+                   <img src={getImageUrl(store.logoUrl)} alt="Logo" className="w-6 h-6 rounded-full border border-gray-200 object-cover" />
                 ) : (
                    <Store size={16} />
                 )}

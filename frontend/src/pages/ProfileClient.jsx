@@ -2,28 +2,9 @@ import React, { useState, useEffect, useContext, useRef } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
 import ClientNavbar from '../components/ClientNavbar';
 import { User, MapPin, Save, ShoppingBag, Edit2, Camera, Plus, Star, Trash2, Pencil } from 'lucide-react';
-
-const formatPhone = (value) => {
-  if (!value) return '';
-  let v = value.replace(/\D/g, '');
-  if (v.length > 11) v = v.slice(0, 11);
-  if (v.length > 10) return v.replace(/^(\d{2})(\d{5})(\d{4}).*/, '($1) $2-$3');
-  else if (v.length > 6) return v.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, '($1) $2-$3');
-  else if (v.length > 2) return v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
-  else return v;
-};
-
-const formatCEP = (value) => {
-  if (!value) return '';
-  let v = value.replace(/\D/g, '');
-  if (v.length > 5) v = v.replace(/^(\d{5})(\d)/, '$1-$2');
-  return v.slice(0, 9);
-};
-
-const formatUF = (value) => {
-  if (!value) return '';
-  return value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 2);
-};
+import api from '../services/api';
+import { toast } from 'sonner';
+import { formatPhoneNumber, formatCEP, formatUF, getImageUrl } from '../utils/formatters';
 
 export default function ProfileClient() {
   const { user } = useContext(AuthContext);
@@ -35,9 +16,6 @@ export default function ProfileClient() {
   
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [editingAddressId, setEditingAddressId] = useState(null); 
-  
-  const [successMessage, setSuccessMessage] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
 
   const [profileData, setProfileData] = useState({ name: user?.name || '', phone: '' });
   const [avatarUrl, setAvatarUrl] = useState(null);
@@ -52,36 +30,42 @@ export default function ProfileClient() {
   });
 
   useEffect(() => {
+    return () => {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    };
+  }, [avatarPreview]);
+
+  useEffect(() => {
     const fetchAllData = async () => {
       try {
-        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-        const headers = { 'Authorization': `Bearer ${token}` };
+        const [profileRes, ordersRes] = await Promise.all([
+          api.get('/users/profile'),
+          api.get('/orders/my-orders')
+        ]);
 
-        const profileRes = await fetch('http://localhost:3000/api/users/profile', { headers });
-        if (profileRes.ok) {
-          const data = await profileRes.json();
-          setProfileData({ name: data.name || user?.name || '', phone: formatPhone(data.phone || '') });
-          setAvatarUrl(data.avatarUrl);
-          setAddresses(data.addresses || []);
-        }
-
-        const ordersRes = await fetch('http://localhost:3000/api/orders/my-orders', { headers });
-        if (ordersRes.ok) {
-          const ordersData = await ordersRes.json();
-          setOrders(ordersData || []);
-        }
+        setProfileData({ 
+          name: profileRes.data.name || user?.name || '', 
+          phone: formatPhoneNumber(profileRes.data.phone || '') 
+        });
+        setAvatarUrl(profileRes.data.avatarUrl);
+        setAddresses(profileRes.data.addresses || []);
+        
+        setOrders(ordersRes.data || []);
       } catch (error) {
         console.error('Erro ao carregar dados:', error);
+        toast.error('Erro ao carregar as informações do seu perfil.');
       } finally {
         setLoadingPage(false);
       }
     };
+
     if (user) fetchAllData();
   }, [user]);
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
       setAvatarFile(file);
       setAvatarPreview(URL.createObjectURL(file));
       setIsEditing(true);
@@ -90,39 +74,28 @@ export default function ProfileClient() {
 
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
-    setSuccessMessage(''); setErrorMessage('');
 
     const phoneDigits = profileData.phone.replace(/\D/g, '');
     if (phoneDigits.length > 0 && phoneDigits.length < 10) {
-      setErrorMessage('Por favor, insira um telefone válido com o DDD');
+      toast.warning('Por favor, insira um telefone válido com o DDD');
       return;
     }
 
     setLoading(true);
     try {
-      const token = localStorage.getItem('token') || sessionStorage.getItem('token');
       const formData = new FormData();
       formData.append('name', profileData.name);
       formData.append('phone', profileData.phone);
       if (avatarFile) formData.append('avatar', avatarFile);
 
-      const response = await fetch('http://localhost:3000/api/users/profile', {
-        method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}` },
-        body: formData
-      });
+      const response = await api.put('/users/profile', formData);
 
-      if (response.ok) {
-        const updatedUser = await response.json();
-        setAvatarUrl(updatedUser.avatarUrl);
-        setSuccessMessage('Perfil atualizado com sucesso!');
-        setIsEditing(false);
-        setTimeout(() => setSuccessMessage(''), 3000);
-      } else {
-        setErrorMessage('Erro ao atualizar o perfil. Tente novamente!');
-      }
+      setAvatarUrl(response.data.avatarUrl);
+      toast.success('Perfil atualizado com sucesso!');
+      setIsEditing(false);
+      setAvatarPreview(null);
     } catch (error) {
-      setErrorMessage('Erro de conexão ao servidor. Tente novamente mais tarde!');
+      toast.error('Erro ao atualizar o perfil. Tente novamente!');
     } finally {
       setLoading(false);
     }
@@ -132,49 +105,39 @@ export default function ProfileClient() {
     e.preventDefault();
     
     if (newAddress.zipCode.length < 9) {
-      setErrorMessage('Por favor, insira um CEP válido');
+      toast.warning('Por favor, insira um CEP válido');
       return;
     }
 
     setLoading(true);
-    setErrorMessage('');
     
     try {
-      const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-      const url = editingAddressId 
-        ? `http://localhost:3000/api/users/address/${editingAddressId}` 
-        : 'http://localhost:3000/api/users/address';
-      const method = editingAddressId ? 'PUT' : 'POST';
+      let savedAddress;
 
-      const response = await fetch(url, {
-        method,
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(newAddress)
-      });
-
-      if (response.ok) {
-        const savedAddress = await response.json();
-        
-        if (savedAddress.isDefault) {
-          setAddresses(prev => [savedAddress, ...prev.map(addr => addr.id === savedAddress.id ? addr : { ...addr, isDefault: false }).filter(addr => addr.id !== savedAddress.id)]);
-        } else {
-          setAddresses(prev => editingAddressId 
-            ? prev.map(addr => addr.id === savedAddress.id ? savedAddress : addr) 
-            : [...prev, savedAddress]
-          );
-        }
-        
-        cancelAddressEdit();
-        setSuccessMessage(editingAddressId ? 'Endereço atualizado!' : 'Endereço adicionado!');
-        setTimeout(() => setSuccessMessage(''), 3000);
+      if (editingAddressId) {
+        const response = await api.put(`/users/address/${editingAddressId}`, newAddress);
+        savedAddress = response.data;
       } else {
-        setErrorMessage('Erro ao salvar o endereço. Tente novamente!');
+        const response = await api.post('/users/address', newAddress);
+        savedAddress = response.data;
       }
+
+      if (savedAddress.isDefault) {
+        setAddresses(prev => [
+          savedAddress, 
+          ...prev.map(addr => addr.id === savedAddress.id ? addr : { ...addr, isDefault: false }).filter(addr => addr.id !== savedAddress.id)
+        ]);
+      } else {
+        setAddresses(prev => editingAddressId 
+          ? prev.map(addr => addr.id === savedAddress.id ? savedAddress : addr) 
+          : [...prev, savedAddress]
+        );
+      }
+      
+      cancelAddressEdit();
+      toast.success(editingAddressId ? 'Endereço atualizado com sucesso!' : 'Endereço adicionado com sucesso!');
     } catch (error) {
-      setErrorMessage('Erro de conexão. Tente novamente mais tarde!');
+      toast.error('Erro ao salvar o endereço. Tente novamente!');
     } finally {
       setLoading(false);
     }
@@ -199,21 +162,11 @@ export default function ProfileClient() {
     if (!window.confirm('Tem certeza que deseja excluir este endereço?')) return;
     
     try {
-      const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-      const response = await fetch(`http://localhost:3000/api/users/address/${id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-
-      if (response.ok) {
-        setAddresses(prev => prev.filter(addr => addr.id !== id));
-        setSuccessMessage('Endereço excluído com sucesso!');
-        setTimeout(() => setSuccessMessage(''), 3000);
-      } else {
-        setErrorMessage('Erro ao excluir endereço. Tente novamente!');
-      }
+      await api.delete(`/users/address/${id}`);
+      setAddresses(prev => prev.filter(addr => addr.id !== id));
+      toast.success('Endereço excluído com sucesso!');
     } catch (error) {
-      setErrorMessage('Erro de conexão ao servidor. Tente novamente mais tarde!');
+      toast.error('Erro ao excluir endereço. Tente novamente!');
     }
   };
 
@@ -238,7 +191,7 @@ export default function ProfileClient() {
             <div className="relative w-32 h-32 mx-auto mb-4 group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
               <div className="w-full h-full bg-gray-100 rounded-full border-4 border-white shadow-md overflow-hidden flex items-center justify-center">
                 {(avatarPreview || avatarUrl) ? (
-                  <img src={avatarPreview || `http://localhost:3000${avatarUrl}`} alt="Perfil" className="w-full h-full object-cover" />
+                  <img src={avatarPreview || getImageUrl(avatarUrl)} alt="Perfil" className="w-full h-full object-cover" />
                 ) : (
                   <User size={48} className="text-gray-400" />
                 )}
@@ -257,9 +210,6 @@ export default function ProfileClient() {
           </div>
 
           <div className="lg:col-span-2 space-y-8">
-            {successMessage && <div className="p-4 bg-green-50 border border-green-200 text-green-700 rounded-xl text-sm font-medium">{successMessage}</div>}
-            {errorMessage && <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm font-medium">{errorMessage}</div>}
-
             {/* SEÇÃO 1: Dados pessoais */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 lg:p-8">
               <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
@@ -280,7 +230,7 @@ export default function ProfileClient() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Contato</label>
-                    <input type="text" disabled={!isEditing} value={profileData.phone} onChange={(e) => setProfileData({...profileData, phone: formatPhone(e.target.value)})} placeholder="(00) 00000-0000" className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50" />
+                    <input type="text" disabled={!isEditing} value={profileData.phone} onChange={(e) => setProfileData({...profileData, phone: formatPhoneNumber(e.target.value)})} placeholder="(00) 00000-0000" className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50" />
                   </div>
                 </div>
                 {isEditing && (
@@ -432,7 +382,7 @@ export default function ProfileClient() {
                     </div>
                   </div>
 
-                  {/* Linha 5: Checkbox isolado */}
+                  {/* Linha 5: checkbox isolado */}
                   <div className="pt-2">
                     <label className="inline-flex items-center gap-3 cursor-pointer">
                       <input 

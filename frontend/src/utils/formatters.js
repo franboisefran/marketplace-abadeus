@@ -23,3 +23,40 @@ export const stripHtml = (html) => {
   if (!html) return '';
   return html.replace(/<[^>]*>?/gm, '').trim();
 };
+
+export const formatCEP = (value) => {
+  if (!value) return '';
+  return value
+    .replace(/\D/g, '')
+    .replace(/^(\d{5})(\d)/, '$1-$2')
+    .slice(0, 9);
+};
+
+export const formatDocument = (value) => {
+  if (!value) return '';
+  let v = value.replace(/\D/g, '');
+  if (v.length <= 11) {
+    return v
+      .replace(/(\d{3})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  }
+  return v
+    .replace(/^(\d{2})(\d)/, '$1.$2')
+    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/\.(\d{3})(\d)/, '.$1/$2')
+    .replace(/(\d{4})(\d)/, '$1-$2')
+    .slice(0, 18);
+};
+
+export const getImageUrl = (path) => {
+  if (!path) return null;
+  if (path.startsWith('http')) return path;
+  const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+  return `${baseUrl}${path}`;
+};
+
+export const formatUF = (value) => {
+  if (!value) return '';
+  return value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 2);
+};
