@@ -16,6 +16,8 @@ import StoreDetailsClient from './pages/StoreDetailsClient';
 import { CartProvider } from './contexts/CartContext';
 import CartClient from './pages/CartClient';
 import CheckoutClient from './pages/CheckoutClient';
+import OrdersClient from './pages/OrdersClient';
+import ProfileClient from './pages/ProfileClient';
 
 import { Toaster } from 'sonner';
 
@@ -33,10 +35,9 @@ function App() {
             <Route path="/stores" element={<StoresClient />} />
             <Route path="/product/:id" element={<ProductDetailsClient />} />
             <Route path="/store/:id" element={<StoreDetailsClient />} />
-            <Route path="/carrinho" element={<CartClient />} />
-            <Route path="/checkout" element={<CheckoutClient />} />
-            
-            {/* Rota do Admin */}
+            <Route path="/cart" element={<CartClient />} />
+
+            {/* ROTA DO ADMIN */}
             <Route path="/admin/dashboard" element={
               <ProtectedRoute allowedRoles={['ADMIN']}>
                 <DashboardLayout>
@@ -45,7 +46,7 @@ function App() {
               </ProtectedRoute>
             } />
 
-            {/* Rotas do Lojista */}
+            {/* ROTAS DO LOJISTA */}
             <Route path="/merchant/dashboard" element={
               <ProtectedRoute allowedRoles={['MERCHANT']}>
                 <DashboardLayout>
@@ -53,7 +54,6 @@ function App() {
                 </DashboardLayout>
               </ProtectedRoute>
             } />
-
             <Route path="/merchant/products" element={
               <ProtectedRoute allowedRoles={['MERCHANT']}>
                 <DashboardLayout>
@@ -61,7 +61,6 @@ function App() {
                 </DashboardLayout>
               </ProtectedRoute>
             } />
-
             <Route path="/merchant/stores" element={
               <ProtectedRoute allowedRoles={['MERCHANT']}>
                 <DashboardLayout>
@@ -69,7 +68,6 @@ function App() {
                 </DashboardLayout>
               </ProtectedRoute>
             } />
-
             <Route path="/merchant/orders" element={
               <ProtectedRoute allowedRoles={['MERCHANT']}>
                 <DashboardLayout>
@@ -78,7 +76,7 @@ function App() {
               </ProtectedRoute>
             } />
 
-            {/* Rota do Cliente */}
+            {/* ROTAS EXCLUSIVAS DO CLIENTE LOGADO */}
             <Route path="/dashboard" element={
               <ProtectedRoute allowedRoles={['CLIENT']}>
                 <DashboardLayout>
@@ -87,7 +85,25 @@ function App() {
               </ProtectedRoute>
             } />
             
-          
+            {/* ROTA DE PERFIL */}
+            <Route path="/profile" element={
+              <ProtectedRoute allowedRoles={['CLIENT']}>
+                <ProfileClient />
+              </ProtectedRoute>
+            } />
+
+            <Route path="/checkout" element={
+              <ProtectedRoute allowedRoles={['CLIENT']}>
+                <CheckoutClient />
+              </ProtectedRoute>
+            } />
+
+            <Route path="/orders" element={
+              <ProtectedRoute allowedRoles={['CLIENT']}>
+                <OrdersClient /> 
+              </ProtectedRoute>
+            } />
+                        
           </Routes>
         </CartProvider>
       </AuthProvider>

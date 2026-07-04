@@ -82,7 +82,7 @@ function Register() {
             </label>
             <input 
               type="text" 
-              placeholder={role === 'MERCHANT' ? "Ex: Unpeudefranboise" : "Digite seu nome"} 
+              placeholder={role === 'MERCHANT' ? "Ex: Confeitaria da Fran" : "Digite seu nome"} 
               value={name} 
               onChange={(e) => setName(e.target.value)} 
               required 

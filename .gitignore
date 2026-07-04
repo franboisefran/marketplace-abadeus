@@ -12,3 +12,6 @@ npm-debug.log*
 
 # Se tiver arquivos temporários ou de backup na raiz
 *.bak
+
+backend/uploads/*
+!backend/uploads/.gitkeep

@@ -274,7 +274,7 @@ const MerchantStore = () => {
                 <img src={previewBanner} className="w-full h-full object-cover group-hover:opacity-90 transition-opacity" alt="Banner da loja" />
                 <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
                   <span className="bg-white text-gray-900 px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 shadow-lg">
-                    <Camera size={18} /> Alterar Capa
+                    <Camera size={18} /> Alterar capa
                   </span>
                 </div>
               </>
@@ -288,7 +288,7 @@ const MerchantStore = () => {
             <input type="file" className="hidden" ref={bannerInputRef} onChange={(e) => onFileSelect(e, 'banner')} accept="image/*" />
           </div>
 
-          {/* Logo Area (Overlapping Banner) */}
+          {/* Logo Area */}
           <div className="absolute -bottom-12 left-8">
             <div 
               className="w-24 h-24 sm:w-32 sm:h-32 bg-white rounded-2xl shadow-lg border-4 border-white flex items-center justify-center cursor-pointer overflow-hidden group hover:border-blue-50 transition-all z-10 relative" 
@@ -313,7 +313,7 @@ const MerchantStore = () => {
         </div>
 
         <div className="p-8 pt-20 space-y-10">
-          {/* Informações Principais */}
+          {/* Informações principais */}
           <div>
             <h3 className="text-xl font-bold text-gray-900 mb-5 border-b border-gray-100 pb-3">Informações principais</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -355,7 +355,7 @@ const MerchantStore = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1">Link do Instagram</label>
+                <label className="block text-sm font-bold text-gray-700 mb-1">Link da rede social</label>
                 <input type="url" name="instagram" className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition-shadow bg-gray-50 focus:bg-white" value={formData.instagram} onChange={handleInputChange} placeholder="Ex: https://instagram.com/usuario" />
               </div>
               
@@ -383,7 +383,7 @@ const MerchantStore = () => {
           </div>
         </div>
 
-        {/* Rodapé fixo para salvar */}
+        {/* Rodapé fixo */}
         <div className="bg-gray-50 p-6 border-t border-gray-200 flex justify-end">
           <button type="submit" disabled={loading} className="bg-blue-600 text-white font-bold px-8 py-3.5 rounded-xl hover:bg-blue-700 flex items-center gap-2 shadow-md transition-all disabled:opacity-70 disabled:cursor-not-allowed">
             {loading ? (

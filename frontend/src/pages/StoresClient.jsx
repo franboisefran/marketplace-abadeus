@@ -2,6 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import ClientNavbar from '../components/ClientNavbar';
 
+const categoryMap = {
+  'FOOD_BEVERAGE': 'Alimentos e Bebidas',
+  'CRAFTS_CERAMICS': 'Artes e Artesanato',
+  'BEAUTY_PERSONAL_CARE': 'Beleza e Cuidados Pessoais',
+  'HOME_DECOR': 'Casa e Decoração',
+  'DESIGN_DIGITAL_ARTS': 'Design e Artes Digitais',
+  'BOOKS_STATIONERY': 'Livros e Papelaria',
+  'FASHION_APPAREL': 'Moda e Vestuário',
+  'HEALTH_WELLNESS': 'Saúde e Bem-estar',
+  'GENERAL_SERVICES': 'Serviços Gerais',
+  'TECH_ELECTRONICS': 'Tecnologia e Eletrônicos',
+  'OTHER': 'Outros'
+};
+
 export default function StoresClient() {
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,23 +45,23 @@ export default function StoresClient() {
     <div className="min-h-screen bg-gray-50">
       <ClientNavbar />
       
-      {/* Cabeçalho da Página */}
+      {/* Cabeçalho da página */}
       <div className="bg-white border-b border-gray-200 py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
-            Nossas Lojas
+            Nossas lojas
           </h1>
           <p className="mt-4 text-lg text-gray-500">
-            Descubra marcas incríveis e vendedores independentes no nosso marketplace.
+            Descubra marcas incríveis e vendedores independentes no nosso Marketplace
           </p>
         </div>
       </div>
 
-      {/* Grid de Lojas */}
+      {/* Grid de lojas */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {stores.length === 0 ? (
           <div className="text-center text-gray-500 py-10 bg-white rounded-lg border border-gray-200">
-            Nenhuma loja encontrada no momento.
+            Nenhuma loja encontrada no momento
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
@@ -61,7 +75,7 @@ export default function StoresClient() {
                 <div className="h-32 bg-gray-200 w-full relative overflow-hidden">
                   {store.bannerUrl ? (
                     <img 
-                      src={store.bannerUrl} 
+                      src={`http://localhost:3000${store.bannerUrl}`} 
                       alt={`Banner da ${store.name}`} 
                       className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" 
                     />
@@ -70,12 +84,12 @@ export default function StoresClient() {
                   )}
                 </div>
                 
-                {/* Container de Informações (com a logo subindo no banner) */}
+                {/* Container de informações */}
                 <div className="px-5 pb-6 text-center flex-grow flex flex-col items-center relative -mt-12">
                   {/* Logo */}
                   <div className="w-24 h-24 bg-white rounded-full border-4 border-white shadow-md flex items-center justify-center overflow-hidden z-10">
                      {store.logoUrl ? (
-                       <img src={store.logoUrl} alt={`Logo da ${store.name}`} className="h-full w-full object-cover" />
+                       <img src={`http://localhost:3000${store.logoUrl}`} alt={`Logo da ${store.name}`} className="h-full w-full object-cover" />
                      ) : (
                        <span className="text-gray-400 font-bold text-3xl">{store.name.charAt(0).toUpperCase()}</span>
                      )}
@@ -84,14 +98,18 @@ export default function StoresClient() {
                   <h3 className="mt-4 text-xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
                     {store.name}
                   </h3>
+                  
+                  {/* Categoria */}
                   <p className="mt-1 text-sm text-gray-500 font-medium">
-                    {store.category || 'Categoria não definida'}
+                    {categoryMap[store.category] || store.category || 'Categoria não definida'}
                   </p>
                   
+                  {/* Descrição */}
                   {store.description && (
-                    <p className="mt-3 text-sm text-gray-600 line-clamp-2">
-                      {store.description}
-                    </p>
+                    <div 
+                      className="mt-3 text-sm text-gray-600 line-clamp-2"
+                      dangerouslySetInnerHTML={{ __html: store.description }}
+                    />
                   )}
                   
                   <div className="mt-auto pt-4 w-full">

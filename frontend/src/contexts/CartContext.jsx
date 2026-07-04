@@ -21,7 +21,6 @@ export function CartProvider({ children }) {
         updatedItems[existingItemIndex].quantity += quantity;
         return updatedItems;
       }
-      
       return [...prevItems, { ...product, quantity }];
     });
   };
@@ -30,11 +29,24 @@ export function CartProvider({ children }) {
     setCartItems(prevItems => prevItems.filter(item => item.id !== productId));
   };
 
+  const updateQuantity = (productId, newQuantity) => {
+
+  const quantity = Math.max(1, newQuantity);
+
+  setCartItems(prevItems => {
+    return prevItems.map(item => {
+      if (item.id === productId) {
+        return { ...item, quantity: quantity };
+      }
+      return item;
+    });
+  });
+};
+
   const clearCart = () => {
     setCartItems([]);
   };
 
-  // Cálculos dinâmicos
   const cartTotal = cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -43,6 +55,7 @@ export function CartProvider({ children }) {
       cartItems, 
       addToCart, 
       removeFromCart, 
+      updateQuantity,
       clearCart, 
       cartTotal, 
       cartCount 

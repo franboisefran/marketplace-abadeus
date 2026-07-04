@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ShoppingBag, Sparkles } from 'lucide-react';
 import ClientNavbar from '../components/ClientNavbar';
 import { Link } from 'react-router-dom';
 
@@ -15,7 +16,6 @@ const categoryMap = {
   'TECH_ELECTRONICS': 'Tecnologia e Eletrônicos',
   'OTHER': 'Outros'
 };
-
 
 export default function HomeClient() {
   const [products, setProducts] = useState([]);
@@ -47,21 +47,76 @@ export default function HomeClient() {
   return (
     <div className="min-h-screen bg-gray-50">
       
-      {/* Navegação Fixa no Topo */}
       <ClientNavbar />
       
       {/* Hero Section */}
-      <div className="bg-blue-600 text-white py-16 text-center">
-        <h1 className="text-4xl font-bold mb-4">Bem-vindo ao Marketplace Abadeus</h1>
-        <p className="text-lg">Encontre os melhores produtos das melhores lojas</p>
-      </div>
+      <div className="relative bg-blue-600 overflow-hidden">
+        
+        {/* Efeitos de Blur */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute -top-24 -left-24 w-96 h-96 bg-white rounded-full mix-blend-overlay opacity-10 blur-3xl"></div>
+          <div className="absolute top-1/2 -right-12 w-72 h-72 bg-white rounded-full mix-blend-overlay opacity-10 blur-3xl"></div>
+        </div>
 
+        {/* Conteúdo principal */}
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20 flex flex-col md:flex-row items-center justify-between gap-12">
+          
+          {/* Lado esquerdo */}
+          <div className="text-center md:text-left text-white flex-1 lg:max-w-3xl">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight leading-tight">
+              Bem-vindo ao <br />
+              Marketplace <span className="text-orange-400 drop-shadow-md">Abadeus</span>
+            </h1>
+            <p className="text-lg md:text-xl font-light text-blue-100 mt-4">
+              Encontre produtos de diversas lojas locais e independentes e<br /> apoie o comércio da sua região
+            </p>
+          </div>
+
+          {/* Lado direito */}
+          <div className="relative flex-shrink-0 flex flex-col md:flex-row gap-8 mt-8 md:mt-0 items-center">
+            
+            {/* Ticket 1: Ofertas do dia */}
+            <a href="#ofertas" className="bg-white rounded-xl shadow-2xl p-6 flex items-center gap-5 transform -rotate-2 md:-translate-y-6 hover:rotate-0 hover:translate-y-0 transition-all duration-300 select-none cursor-pointer">
+              <div className="bg-[#26a69a] p-4 rounded-full text-white">
+                <ShoppingBag size={36} strokeWidth={2.5} />
+              </div>
+              <div className="pr-4">
+                <p className="text-3xl font-black text-gray-900 uppercase tracking-tighter leading-none mb-1">Ofertas</p>
+                <p className="text-3xl font-black text-orange-500 uppercase tracking-tighter leading-none">Do Dia</p>
+              </div>
+              <div className="absolute top-1/2 -left-4 w-8 h-8 bg-blue-600 rounded-full transform -translate-y-1/2"></div>
+              <div className="absolute top-1/2 -right-4 w-8 h-8 bg-blue-600 rounded-full transform -translate-y-1/2"></div>
+            </a>
+
+            {/* Ticket 2: Ver novidades */}
+            <a href="#novidades" className="bg-white rounded-xl shadow-2xl p-6 flex items-center gap-5 rotate-2 md:translate-y-10 hover:rotate-0 hover:translate-y-0 transition-all duration-300 select-none cursor-pointer">
+              <div className="bg-indigo-500 p-4 rounded-full text-white">
+                <Sparkles size={36} strokeWidth={2.5} />
+              </div>
+              <div className="pr-4">
+                <p className="text-3xl font-black text-gray-900 uppercase tracking-tighter leading-none mb-1">Ver</p>
+                <p className="text-3xl font-black text-blue-600 uppercase tracking-tighter leading-none">Novidades</p>
+              </div>
+              <div className="absolute top-1/2 -left-4 w-8 h-8 bg-blue-600 rounded-full transform -translate-y-1/2"></div>
+              <div className="absolute top-1/2 -right-4 w-8 h-8 bg-blue-600 rounded-full transform -translate-y-1/2"></div>
+            </a>
+            
+          </div>
+        </div>
+      </div>
+      
+      {/* WRAPPER PRINCIPAL */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         
         {/* Seção de Lojas em Destaque */}
-        {stores.length > 0 && (
-          <section className="mb-16">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6">Lojas em destaque</h2>
+        <section className="mb-16">
+          <h2 className="text-2xl font-bold text-gray-800 mb-6">Lojas em destaque</h2>
+          
+          {stores.length === 0 ? (
+            <div className="text-center text-gray-500 py-10 bg-white rounded-lg border border-gray-200">
+              Nenhuma loja disponível no momento
+            </div>
+          ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
               {stores.map(store => (
                 <Link 
@@ -69,14 +124,12 @@ export default function HomeClient() {
                   to={`/store/${store.id}`}
                   className="bg-white rounded-lg shadow overflow-hidden border border-gray-100 hover:shadow-md transition cursor-pointer block"
                 >
-                  {/* Banner da loja */}
                   <div className="h-24 bg-gray-200 w-full object-cover">
                     {store.bannerUrl && (
                       <img src={`http://localhost:3000${store.bannerUrl}`} alt={`Banner da ${store.name}`} className="h-full w-full object-cover" />
                     )}
                   </div>
                   <div className="p-4 text-center -mt-10 relative">
-                    {/* Logo da loja */}
                     <div className="w-16 h-16 bg-white rounded-full mx-auto border-4 border-white shadow flex items-center justify-center overflow-hidden">
                        {store.logoUrl ? (
                           <img src={`http://localhost:3000${store.logoUrl}`} alt={`Logo da ${store.name}`} className="h-full w-full object-cover" />
@@ -92,11 +145,11 @@ export default function HomeClient() {
                 </Link>
               ))}
             </div>
-          </section>
-        )}
+          )}
+        </section>
 
         {/* Seção de Produtos (Novidades) */}
-        <section>
+        <section id="novidades" className="scroll-mt-24 mb-16">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">Novidades</h2>
           
           {products.length === 0 ? (
@@ -111,8 +164,6 @@ export default function HomeClient() {
                   to={`/product/${product.id}`}
                   className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col hover:shadow-lg transition cursor-pointer"
                 >
-                  
-                  {/* Foto do Produto */}
                   <div className="aspect-w-1 aspect-h-1 w-full bg-gray-100 flex items-center justify-center h-48">
                     {product.imageUrl ? (
                       <img src={`http://localhost:3000${product.imageUrl}`} alt={product.name} className="object-cover w-full h-full" />
@@ -120,18 +171,13 @@ export default function HomeClient() {
                       <span className="text-gray-400">Sem imagem</span>
                     )}
                   </div>
-
-                  {/* Info do Produto */}
                   <div className="p-4 flex flex-col flex-grow">
-                    {/* Nome da loja que está vendendo */}
                     <span className="text-xs text-blue-600 font-medium mb-1">
                       {product.merchant?.store?.name || 'Vendedor independente'}
                     </span>
-                    
                     <h3 className="text-md font-semibold text-gray-800 mb-2 line-clamp-2 title-font">
                       {product.name}
                     </h3>
-                    
                     <div className="mt-auto flex items-center justify-between">
                       <span className="text-lg font-bold text-gray-900">
                         R$ {product.price.toFixed(2).replace('.', ',')}
@@ -145,6 +191,16 @@ export default function HomeClient() {
               ))}
             </div>
           )}
+        </section>
+
+        {/* Seção de Ofertas do Dia */}
+        <section id="ofertas" className="scroll-mt-24">
+          <h2 className="text-2xl font-bold text-gray-800 mb-6">Ofertas do dia</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div className="col-span-full text-center text-gray-500 py-10 bg-white rounded-lg border border-gray-200 border-dashed">
+              Nenhuma oferta disponível no momento
+            </div>
+          </div>
         </section>
 
       </div>

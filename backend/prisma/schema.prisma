@@ -17,6 +17,10 @@ model User {
   name      String
   email     String   @unique
   password  String
+  phone     String?
+  avatarUrl String?
+
+  addresses Address[]
   
   role      Role     @default(CLIENT) 
   
@@ -27,6 +31,22 @@ model User {
   products  Product[]
   orders    Order[]
   store     Store?
+}
+
+model Address {
+  id        Int     @id @default(autoincrement())
+  title     String? @default("Meu endereço")
+  isDefault Boolean @default(false)
+  
+  street    String?
+  number    String?
+  neighborhood String?
+  city      String?
+  state     String?
+  zipCode   String?
+  
+  userId    Int 
+  user      User    @relation(fields: [userId], references: [id])
 }
 
 model Product {

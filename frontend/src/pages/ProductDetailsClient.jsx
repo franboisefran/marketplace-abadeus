@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import ClientNavbar from '../components/ClientNavbar';
 import { ShoppingCart, Store } from 'lucide-react';
-import { useContext } from 'react';
 import { CartContext } from '../contexts/CartContext';
 
 export default function ProductDetailsClient() {
@@ -28,7 +27,7 @@ export default function ProductDetailsClient() {
   const handleAddToCart = () => {
     addToCart(product, quantity);
     alert(`Adicionado ${quantity}x ${product.name} ao carrinho!`);
-    };
+  };
 
   if (loading) {
     return (
@@ -57,7 +56,7 @@ export default function ProductDetailsClient() {
       <ClientNavbar />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Breadcrumb simples */}
+        {/* Breadcrumb */}
         <div className="text-sm text-gray-500 mb-8">
           <Link to="/" className="hover:text-blue-600">Home</Link>
           <span className="mx-2">/</span>
@@ -72,11 +71,11 @@ export default function ProductDetailsClient() {
 
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col md:flex-row">
           
-          {/* Coluna da Imagem (Esquerda) */}
+          {/* Coluna da imagem (esquerda) */}
           <div className="w-full md:w-1/2 bg-gray-100 flex items-center justify-center p-8 min-h-[400px]">
             {product.imageUrl ? (
               <img 
-                src={product.imageUrl} 
+                src={`http://localhost:3000${product.imageUrl}`} 
                 alt={product.name} 
                 className="max-w-full max-h-[500px] object-contain rounded-lg shadow-sm"
               />
@@ -88,14 +87,14 @@ export default function ProductDetailsClient() {
             )}
           </div>
 
-          {/* Coluna de Informações (Direita) */}
+          {/* Coluna de informações (direita) */}
           <div className="w-full md:w-1/2 p-8 lg:p-12 flex flex-col">
             
-            {/* Info da Loja */}
+            {/* Info da loja */}
             {store && (
               <Link to={`/store/${store.id}`} className="text-sm text-blue-600 font-semibold mb-2 hover:underline flex items-center gap-2">
                 {store.logoUrl ? (
-                   <img src={store.logoUrl} alt="Logo" className="w-6 h-6 rounded-full border border-gray-200" />
+                   <img src={`http://localhost:3000${store.logoUrl}`} alt="Logo" className="w-6 h-6 rounded-full border border-gray-200 object-cover" />
                 ) : (
                    <Store size={16} />
                 )}
@@ -109,11 +108,20 @@ export default function ProductDetailsClient() {
               R$ {product.price.toFixed(2).replace('.', ',')}
             </div>
 
+            {/* Descrição do produto */}
             <div className="prose prose-sm text-gray-600 mb-8 flex-grow">
-              <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-2">Descrição do Produto</h3>
-              <p className="whitespace-pre-line leading-relaxed">
-                {product.description || 'Nenhuma descrição fornecida pelo vendedor.'}
-              </p>
+              <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-2">Descrição do produto</h3>
+              
+              {product.description ? (
+                <div 
+                  className="leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: product.description }}
+                />
+              ) : (
+                <p className="leading-relaxed">
+                  Nenhuma descrição fornecida pelo vendedor
+                </p>
+              )}
             </div>
 
             <div className="border-t border-gray-100 pt-6 mt-auto">
@@ -145,7 +153,7 @@ export default function ProductDetailsClient() {
                 className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:bg-gray-400 disabled:cursor-not-allowed"
               >
                 <ShoppingCart size={20} />
-                {product.stock > 0 ? 'Adicionar ao Carrinho' : 'Esgotado'}
+                {product.stock > 0 ? 'Adicionar ao carrinho' : 'Esgotado'}
               </button>
             </div>
 

@@ -8,6 +8,7 @@ const StoreController = require('./controllers/StoreController');
 const OrderController = require('./controllers/OrderController');
 const DashboardController = require('./controllers/DashboardController');
 const HomeController = require('./controllers/HomeController');
+const UserController = require('./controllers/UserController');
 
 const authMiddleware = require('./middlewares/authMiddleware');
 const roleMiddleware = require('./middlewares/roleMiddleware');
@@ -46,6 +47,15 @@ router.put('/merchant/orders/:id/status', authMiddleware, roleMiddleware(['MERCH
 router.post('/checkout', authMiddleware, OrderController.create);
 router.get('/merchant/dashboard/sales', authMiddleware, roleMiddleware(['MERCHANT']), MerchantController.getSalesStats);
 router.get('/merchant/dashboard', authMiddleware, roleMiddleware(['MERCHANT']), DashboardController.getDashboardData);
+
+// CLIENT ROUTES
+router.put('/users/profile', authMiddleware, roleMiddleware(['CLIENT']), upload.single('avatar'), UserController.updateProfile);
+router.get('/users/profile', authMiddleware, roleMiddleware(['CLIENT']), UserController.getProfile);
+router.post('/users/address', authMiddleware, roleMiddleware(['CLIENT']), UserController.addAddress);
+router.put('/users/address/:id', authMiddleware, roleMiddleware(['CLIENT']), UserController.updateAddress); 
+router.delete('/users/address/:id', authMiddleware, roleMiddleware(['CLIENT']), UserController.deleteAddress);
+router.post('/orders', authMiddleware, roleMiddleware(['CLIENT']), OrderController.create);
+router.get('/orders/my-orders', authMiddleware, roleMiddleware(['CLIENT']), OrderController.listMyOrders);
 
 // ADMIN EXCLUSIVE ROUTES
 // router.delete('/products/:id', authMiddleware, roleMiddleware(['ADMIN']), ProductController.delete);

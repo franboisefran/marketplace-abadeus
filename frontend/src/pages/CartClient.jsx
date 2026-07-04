@@ -1,15 +1,12 @@
 import React, { useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CartContext } from '../contexts/CartContext';
-// Importe o seu AuthContext (ajuste o caminho se necessário)
 import { AuthContext } from '../contexts/AuthContext'; 
 import ClientNavbar from '../components/ClientNavbar';
 import { Trash2, Plus, Minus, ShoppingBag } from 'lucide-react';
 
 export default function CartClient() {
   const { cartItems, addToCart, removeFromCart, clearCart, cartTotal } = useContext(CartContext);
-  
-  // Puxando o estado de autenticação (ajuste o nome da variável se no seu contexto for diferente, ex: 'user')
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
 
@@ -29,25 +26,25 @@ export default function CartClient() {
       <div className="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
         <h1 className="text-3xl font-extrabold text-gray-900 mb-8 flex items-center gap-3">
           <ShoppingBag className="text-blue-600" size={32} />
-          Seu Carrinho
+          Seu carrinho
         </h1>
 
         {cartItems.length === 0 ? (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-12 text-center flex flex-col items-center">
             <ShoppingBag size={64} className="text-gray-300 mb-4" />
             <h2 className="text-2xl font-bold text-gray-700 mb-2">Seu carrinho está vazio</h2>
-            <p className="text-gray-500 mb-8">Parece que você ainda não escolheu nenhum produto.</p>
+            <p className="text-gray-500 mb-8">Parece que você ainda não escolheu nenhum produto</p>
             <Link 
               to="/" 
               className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl transition"
             >
-              Continuar Comprando
+              Continuar comprando
             </Link>
           </div>
         ) : (
           <div className="flex flex-col lg:flex-row gap-8">
             
-            {/* Lista de Produtos (Esquerda) */}
+            {/* Lista de produtos (esquerda) */}
             <div className="w-full lg:w-2/3 bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
               <div className="p-6 border-b border-gray-100 hidden sm:grid grid-cols-12 gap-4 text-sm font-semibold text-gray-500 uppercase tracking-wider">
                 <div className="col-span-6">Produto</div>
@@ -59,11 +56,11 @@ export default function CartClient() {
                 {cartItems.map(item => (
                   <div key={item.id} className="p-6 flex flex-col sm:grid sm:grid-cols-12 gap-4 items-center">
                     
-                    {/* Imagem e Nome */}
+                    {/* Imagem e nome */}
                     <div className="col-span-6 flex items-center gap-4 w-full">
                       <div className="w-20 h-20 bg-gray-100 rounded-lg flex-shrink-0 flex items-center justify-center overflow-hidden">
                         {item.imageUrl ? (
-                          <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />
+                          <img src={`http://localhost:3000${item.imageUrl}`} alt={item.name} className="w-full h-full object-cover" />
                         ) : (
                           <ShoppingBag size={24} className="text-gray-400" />
                         )}
@@ -76,7 +73,7 @@ export default function CartClient() {
                       </div>
                     </div>
 
-                    {/* Controles de Quantidade */}
+                    {/* Controles de quantidade */}
                     <div className="col-span-3 flex justify-center w-full mt-4 sm:mt-0">
                       <div className="flex items-center border border-gray-300 rounded-lg bg-white">
                         <button 
@@ -98,7 +95,7 @@ export default function CartClient() {
                       </div>
                     </div>
 
-                    {/* Subtotal do Item e Remover */}
+                    {/* Subtotal do item e remover */}
                     <div className="col-span-3 flex justify-between sm:justify-end items-center w-full mt-4 sm:mt-0">
                       <span className="sm:hidden text-sm text-gray-500 font-medium">Subtotal:</span>
                       <div className="flex items-center gap-4">
@@ -130,10 +127,10 @@ export default function CartClient() {
               </div>
             </div>
 
-            {/* Resumo do Pedido (Direita) */}
+            {/* Resumo do pedido (direita) */}
             <div className="w-full lg:w-1/3">
               <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sticky top-24">
-                <h2 className="text-xl font-bold text-gray-900 mb-6 border-b border-gray-100 pb-4">Resumo do Pedido</h2>
+                <h2 className="text-xl font-bold text-gray-900 mb-6 border-b border-gray-100 pb-4">Resumo do pedido</h2>
                 
                 <div className="flex justify-between items-center mb-4 text-gray-600">
                   <span>Subtotal dos produtos</span>
@@ -156,7 +153,7 @@ export default function CartClient() {
                   onClick={handleCheckout}
                   className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-xl shadow-md transition-colors text-lg"
                 >
-                  Finalizar Compra
+                  Finalizar compra
                 </button>
                 
                 <Link to="/" className="block text-center mt-4 text-sm font-medium text-blue-600 hover:underline">

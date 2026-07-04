@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Eye, Search, Package, X } from 'lucide-react';
+import { Eye, Search, Package, X, MapPin, User, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '../services/api';
 
@@ -169,36 +169,61 @@ const MerchantOrders = () => {
             </div>
             
             <div className="space-y-6">
-              <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                <p className="text-sm text-gray-500 mb-1">Cliente</p>
-                <p className="font-bold text-gray-900">{selectedOrder.customerName}</p>
-                <p className="text-sm text-gray-500">{selectedOrder.customerEmail}</p>
+              
+              {/* Informações do Cliente e Endereço */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                
+                {/* Box do Cliente */}
+                <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                  <p className="text-sm text-gray-500 mb-2 flex items-center gap-2">
+                    <User size={16} /> Cliente
+                  </p>
+                  <p className="font-bold text-gray-900">{selectedOrder.customerName}</p>
+                  <p className="text-sm text-gray-600">{selectedOrder.customerEmail}</p>
+                  <div className="flex items-center gap-2 mt-2 pt-2 border-t border-gray-200 text-xs text-gray-500">
+                    <Calendar size={14} /> 
+                    {new Date(selectedOrder.createdAt).toLocaleString('pt-BR')}
+                  </div>
+                </div>
+
+                {/* Box do Endereço */}
+                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                  <p className="text-sm text-blue-800 font-semibold mb-2 flex items-center gap-2">
+                    <MapPin size={16} /> Endereço de entrega
+                  </p>
+                  <p className="text-sm text-gray-800 leading-relaxed">
+                    {selectedOrder.address || 'Endereço não informado'}
+                  </p>
+                </div>
+
               </div>
 
+              {/* Itens do Pedido */}
               <div>
                 <h4 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Itens do pedido</h4>
-                <div className="border border-gray-100 rounded-xl overflow-hidden">
+                <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm">
                   <div className="divide-y divide-gray-100">
                     {selectedOrder.items.map((item, i) => (
-                      <div key={i} className="flex justify-between items-center p-4 bg-white">
+                      <div key={i} className="flex justify-between items-center p-4 bg-white hover:bg-gray-50 transition-colors">
                         <div className="flex flex-col">
-                          <span className="font-medium text-gray-900">{item.name}</span>
-                          <span className="text-xs text-gray-500">Qtd: {item.quantity} un.</span>
+                          <span className="font-bold text-gray-900">{item.name || item.product?.name || 'Produto'}</span>
+                          <span className="text-sm text-gray-500 mt-0.5">Qtd: {item.quantity} un.</span>
                         </div>
-                        <span className="font-medium text-gray-700">
-                          {(item.price * item.quantity).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                        <span className="font-bold text-gray-700">
+                          {Number(item.price * item.quantity).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                         </span>
                       </div>
                     ))}
                   </div>
-                  <div className="bg-gray-50 p-4 flex justify-between items-center border-t border-gray-100">
-                    <span className="font-bold text-gray-700">Total</span>
-                    <span className="text-xl font-extrabold text-blue-600">
-                      {selectedOrder.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                  <div className="bg-gray-50 p-5 flex justify-between items-center border-t border-gray-200">
+                    <span className="font-bold text-gray-700 uppercase tracking-wider text-sm">Total do Pedido</span>
+                    <span className="text-2xl font-extrabold text-blue-600">
+                      {Number(selectedOrder.total).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                     </span>
                   </div>
                 </div>
               </div>
+
             </div>
           </div>
         </div>

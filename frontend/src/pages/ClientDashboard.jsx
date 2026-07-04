@@ -5,8 +5,6 @@ import { Package, Clock, ArrowRight } from 'lucide-react';
 export default function ClientDashboard() {
   const { user } = useContext(AuthContext);
 
-  // Aqui você fará um fetch no futuro para GET /api/my-orders
-  // Simulando dados do banco para você já ver o layout funcionando
   const mockOrders = [
     { id: '1045', date: '02/07/2026', total: 154.90, status: 'Processando', items: '2 itens' },
     { id: '982', date: '15/06/2026', total: 45.00, status: 'Entregue', items: '1 item' },
@@ -17,18 +15,18 @@ export default function ClientDashboard() {
       
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-800">Olá, {user?.name || 'Cliente'}!</h1>
-        <p className="text-gray-500 mt-1">Acompanhe seus pedidos e gerencie sua conta.</p>
+        <p className="text-gray-500 mt-1">Acompanhe seus pedidos e gerencie sua conta</p>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6 border-b border-gray-100 flex items-center gap-2">
           <Package className="text-blue-600" />
-          <h2 className="text-xl font-bold text-gray-800">Meus Pedidos Recentes</h2>
+          <h2 className="text-xl font-bold text-gray-800">Meus pedidos recentes</h2>
         </div>
 
         {mockOrders.length === 0 ? (
           <div className="p-12 text-center text-gray-500">
-            Você ainda não fez nenhuma compra.
+            Você ainda não fez nenhuma compra
           </div>
         ) : (
           <div className="overflow-x-auto">

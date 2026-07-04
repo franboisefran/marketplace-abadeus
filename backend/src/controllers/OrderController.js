@@ -47,6 +47,7 @@ const OrderController = {
           total: merchantTotal,
           status: order.status,
           createdAt: order.createdAt,
+          address: order.address,
           items: order.items.map(item => ({
             id: item.id,
             name: item.product.name,
@@ -78,7 +79,6 @@ const OrderController = {
         const orderItemsData = [];
 
         for (const item of items) {
-
           const product = await tx.product.findUnique({
             where: { id: item.productId }
           });
@@ -125,9 +125,11 @@ const OrderController = {
       return res.status(201).json({ message: 'Pedido realizado com sucesso!', order });
     } catch (error) {
       console.error('Erro no checkout:', error);
+      
       if (error.message.includes('Estoque') || error.message.includes('não encontrado') || error.message.includes('disponível')) {
         return res.status(400).json({ error: error.message });
       }
+      
       return res.status(500).json({ error: 'Erro interno ao processar a compra' });
     }
   },
@@ -165,7 +167,31 @@ const OrderController = {
       console.error('Erro ao atualizar estado da encomenda:', error);
       return res.status(500).json({ error: 'Erro interno ao atualizar estado. Tente novamente mais tarde!' });
     }
-  }
+  },
+
+  async listMyOrders(req, res) {
+    try {
+      const userId = req.userId;
+
+      const orders = await prisma.order.findMany({
+        where: { userId: userId },
+        include: {
+          items: {
+            include: {
+              product: true
+            }
+          }
+        },
+        orderBy: { createdAt: 'desc' }
+      });
+
+      return res.status(200).json(orders);
+    } catch (error) {
+      console.error('Erro ao listar meus pedidos:', error);
+      return res.status(500).json({ error: 'Erro ao buscar seu histórico' });
+    }
+  },
+
 };
 
 module.exports = OrderController;
