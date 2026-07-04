@@ -3,9 +3,10 @@ const validate = (schema) => (req, res, next) => {
     schema.parse(req.body);
     next();
   } catch (error) {
+    const issues = error.errors || error.issues || [];
     return res.status(400).json({ 
       error: 'Erro de validação',
-      details: error.errors.map(e => e.message) 
+      details: issues.map(e => e.message) 
     });
   }
 };

@@ -6,18 +6,14 @@ const MerchantController = {
     try {
       const merchantId = req.userId; 
 
-      // Busca a loja do lojista primeiro para sabermos o ID dela e o número de visitas
       const store = await prisma.store.findUnique({
         where: { merchantId }
       });
 
-      // Se o lojista ainda não configurou a loja, definimos valores padrão
       const storeId = store ? store.id : 0;
       const storeVisits = store ? store.visits : 0;
 
-      // ==========================================
-      // 1. MÉTRICAS PRINCIPAIS (Cards Superiores)
-      // ==========================================
+      // 1. Cards superiores
       const activeProducts = await prisma.product.count({ 
         where: { merchantId, status: 'ACTIVE' } 
       });
@@ -32,22 +28,20 @@ const MerchantController = {
         }
       });
 
-      // CALCULA A MÉDIA REAL DE ESTRELAS DO BANCO
       const reviewStats = await prisma.storeReview.aggregate({
         where: { storeId: storeId },
         _avg: { rating: true }
       });
-      // Se não houver avaliações, define como 0.0
+
       const averageRating = reviewStats._avg.rating 
         ? Number(reviewStats._avg.rating.toFixed(1)) 
         : 0.0;
 
-      // ==========================================
-      // 2. ÚLTIMOS PEDIDOS (Tabela)
-      // ==========================================
+      // 2. ÚLTIMOS PEDIDOS
       const recentOrdersRaw = await prisma.order.findMany({
         where: { items: { some: { product: { merchantId } } } },
         orderBy: { createdAt: 'desc' },
+        include: { user: { select: { name: true } } },
         take: 5
       });
 
@@ -61,9 +55,7 @@ const MerchantController = {
         }).format(order.createdAt)
       }));
 
-      // ==========================================
-      // 3. AVISOS E ATENÇÃO (Cards de Estoque/Pendentes)
-      // ==========================================
+      // 3. Cards de estoque/pendentes
       const lowStock = await prisma.product.findMany({
         where: { merchantId, stock: { lt: 5 } },
         select: { id: true, name: true, stock: true }
@@ -76,9 +68,7 @@ const MerchantController = {
         }
       });
 
-      // ==========================================
       // 4. TIMELINE DE ATIVIDADES
-      // ==========================================
       const recentProducts = await prisma.product.findMany({
         where: { merchantId },
         orderBy: { updatedAt: 'desc' },
@@ -107,9 +97,7 @@ const MerchantController = {
       timelineData.sort((a, b) => new Date(b.date) - new Date(a.date));
       const recentActivities = timelineData.slice(0, 5);
 
-      // ==========================================
       // 5. GRÁFICO DE VENDAS (Últimos 7 dias)
-      // ==========================================
       const salesChart = [];
       const sevenDaysAgo = new Date();
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
@@ -135,13 +123,12 @@ const MerchantController = {
         salesChart.push({ name: dateString, vendas: dailyTotal });
       }
 
-      // RETORNO COM DADOS REAIS
       return res.status(200).json({
         metrics: {
           activeProducts,
           todayOrders,
-          averageRating, // Nota real calculada!
-          storeVisits     // Visitas reais vindas do banco!
+          averageRating,
+          storeVisits 
         },
         orders: recentOrders,
         lowStock,
@@ -152,11 +139,10 @@ const MerchantController = {
 
     } catch (error) {
       console.error('Erro no dashboard do lojista:', error);
-      return res.status(500).json({ error: 'Erro interno ao carregar métricas' });
+      return res.status(500).json({ error: 'Erro interno ao carregar métricas. Tente novamente mais tarde!' });
     }
   },
 
-  // Suas outras funções continuam intocadas aqui embaixo:
   async getSalesStats(req, res) {
     try {
       const merchantId = req.userId;
@@ -169,7 +155,7 @@ const MerchantController = {
           items: { some: { product: { merchantId } } },
           createdAt: { gte: sevenDaysAgo } 
         },
-        select: { createdAt: true, totalAmount: true }
+        select: { createdAt: true, total: true }
       });
 
       const days = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -189,7 +175,7 @@ const MerchantController = {
       
     } catch (error) {
       console.error('Erro ao gerar stats do gráfico:', error);
-      return res.status(500).json({ error: 'Erro ao gerar dados do gráfico' });
+      return res.status(500).json({ error: 'Erro ao gerar dados do gráfico. Tente novamente mais tarde!' });
     }
   },
 
@@ -199,7 +185,6 @@ const MerchantController = {
       const { status } = req.body;
       const merchantId = req.userId;
 
-      // Primeiro verifica se o pedido tem itens dessa loja
       const order = await prisma.order.findFirst({
         where: { id: parseInt(id, 10), items: { some: { product: { merchantId } } } }
       });
@@ -214,7 +199,7 @@ const MerchantController = {
       return res.status(200).json({ message: 'Status atualizado' });
     } catch (error) {
       console.error('Erro ao atualizar status:', error);
-      return res.status(500).json({ error: 'Erro ao atualizar pedido' });
+      return res.status(500).json({ error: 'Erro ao atualizar pedido. Tente novamente mais tarde!' });
     }
   }
 };

@@ -29,6 +29,19 @@ const Sidebar = () => {
         }
       ];
     }
+    if (role === 'ADMIN') {
+      return [
+        { title: null, items: [{ name: 'Início', icon: LayoutDashboard, path: '/admin/dashboard' }] },
+        {
+          title: 'Gerenciar',
+          items: [
+            { name: 'Clientes', icon: Users, path: '/admin/clients' },
+            { name: 'Lojas', icon: Store, path: '/admin/stores' },
+            { name: 'Pedidos', icon: ShoppingBag, path: '/admin/orders' },
+          ]
+        }
+      ];
+    }
     return [];
   };
 

@@ -19,8 +19,11 @@ export function ProtectedRoute({ children, allowedRoles }) {
 
   // Se a rota exige roles específicas e o usuário não tem nenhuma delas
   if (allowedRoles && !allowedRoles.includes(user?.role)) {
-    // Redireciona para um local seguro, ou para o dashboard comum dele
-    return <Navigate to="/dashboard" replace />;
+    if (user?.role === 'ADMIN') return <Navigate to="/admin/dashboard" replace />;
+    if (user?.role === 'MERCHANT') return <Navigate to="/merchant/dashboard" replace />;
+    
+    // Para clientes e usuários sem role válida, volta para a home
+    return <Navigate to="/" replace />;
   }
   
   return children;

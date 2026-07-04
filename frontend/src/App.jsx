@@ -1,10 +1,14 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { RoleBasedRedirect } from './components/RoleBasedRedirect';
 import Login from './pages/Login';
-import Register from './pages/Register'; 
+import Register from './pages/Register';
 import DashboardLayout from './layouts/DashboardLayout';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminClients from './pages/AdminClients';
+import AdminStores from './pages/AdminStores';
+import AdminOrders from './pages/AdminOrders';
 import MerchantDashboard from './pages/MerchantDashboard';
 import MerchantProducts from './pages/MerchantProducts';
 import MerchantStore from './pages/MerchantStore';
@@ -28,20 +32,41 @@ function App() {
         <CartProvider>
           <Toaster position="top-right" richColors />
           <Routes>
-            {/* ROTAS PÚBLICAS */}
-            <Route path="/" element={<HomeClient />} />
+            {/* ROTAS PÚBLICAS (Apenas para não logados ou CLIENTES) */}
+            <Route path="/" element={<RoleBasedRedirect><HomeClient /></RoleBasedRedirect>} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
-            <Route path="/stores" element={<StoresClient />} />
-            <Route path="/product/:id" element={<ProductDetailsClient />} />
-            <Route path="/store/:id" element={<StoreDetailsClient />} />
-            <Route path="/cart" element={<CartClient />} />
+            <Route path="/stores" element={<RoleBasedRedirect><StoresClient /></RoleBasedRedirect>} />
+            <Route path="/product/:id" element={<RoleBasedRedirect><ProductDetailsClient /></RoleBasedRedirect>} />
+            <Route path="/store/:id" element={<RoleBasedRedirect><StoreDetailsClient /></RoleBasedRedirect>} />
+            <Route path="/cart" element={<RoleBasedRedirect><CartClient /></RoleBasedRedirect>} />
 
-            {/* ROTA DO ADMIN */}
+            {/* ROTAS DO ADMIN */}
             <Route path="/admin/dashboard" element={
               <ProtectedRoute allowedRoles={['ADMIN']}>
                 <DashboardLayout>
                   <AdminDashboard />
+                </DashboardLayout>
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/clients" element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <DashboardLayout>
+                  <AdminClients />
+                </DashboardLayout>
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/stores" element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <DashboardLayout>
+                  <AdminStores />
+                </DashboardLayout>
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/orders" element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <DashboardLayout>
+                  <AdminOrders />
                 </DashboardLayout>
               </ProtectedRoute>
             } />
@@ -77,15 +102,7 @@ function App() {
             } />
 
             {/* ROTAS EXCLUSIVAS DO CLIENTE LOGADO */}
-            <Route path="/dashboard" element={
-              <ProtectedRoute allowedRoles={['CLIENT']}>
-                <DashboardLayout>
-                  <h1>Painel do cliente</h1>
-                </DashboardLayout>
-              </ProtectedRoute>
-            } />
-            
-            {/* ROTA DE PERFIL */}
+            {/* ROTAS EXCLUSIVAS DO CLIENTE LOGADO */}
             <Route path="/profile" element={
               <ProtectedRoute allowedRoles={['CLIENT']}>
                 <ProfileClient />
@@ -103,6 +120,11 @@ function App() {
                 <OrdersClient /> 
               </ProtectedRoute>
             } />
+            
+            {/* REDIRECIONAMENTOS E ROTA NÃO ENCONTRADA */}
+            <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+            <Route path="/merchant" element={<Navigate to="/merchant/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
                         
           </Routes>
         </CartProvider>
