@@ -104,8 +104,26 @@ export default function ProductDetailsClient() {
 
             <h1 className="text-3xl font-bold text-gray-900 mb-4">{product.name}</h1>
             
-            <div className="text-3xl font-extrabold text-gray-900 mb-6">
-              R$ {product.price.toFixed(2).replace('.', ',')}
+            <div className="mb-6">
+              {product.discountPrice ? (
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="bg-red-100 text-red-700 text-sm font-extrabold px-2.5 py-1 rounded-md uppercase tracking-wider">
+                      {Math.round(((product.price - product.discountPrice) / product.price) * 100)}% OFF
+                    </span>
+                    <span className="text-lg text-gray-400 line-through font-medium">
+                      R$ {Number(product.price).toFixed(2).replace('.', ',')}
+                    </span>
+                  </div>
+                  <span className="text-3xl font-extrabold text-green-600">
+                    R$ {Number(product.discountPrice).toFixed(2).replace('.', ',')}
+                  </span>
+                </div>
+              ) : (
+                <div className="text-3xl font-extrabold text-gray-900">
+                  R$ {Number(product.price).toFixed(2).replace('.', ',')}
+                </div>
+              )}
             </div>
 
             {/* Descrição do produto */}

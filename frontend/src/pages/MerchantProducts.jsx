@@ -90,6 +90,7 @@ const MerchantProducts = () => {
     description: '',
     price: '',
     stock: '',
+    discountPrice: '',
     existingImageUrl: ''
   });
 
@@ -154,6 +155,7 @@ const MerchantProducts = () => {
       description: product.description || '',
       price: formattedPrice,
       stock: product.stock !== null ? String(product.stock) : '',
+      discountPrice: product.discountPrice || '',
       existingImageUrl: product.imageUrl || ''
     });
     setImageFile(null);
@@ -164,7 +166,6 @@ const MerchantProducts = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // Validação da descrição
     if (!formData.description || formData.description === '<p></p>') {
       toast.error('Por favor, preencha a descrição do produto!');
       return;
@@ -181,6 +182,12 @@ const MerchantProducts = () => {
     
     submitData.append('stock', formData.stock);
     submitData.append('existingImageUrl', formData.existingImageUrl);
+
+    if (formData.discountPrice) {
+      submitData.append('discountPrice', formData.discountPrice);
+    } else {
+      submitData.append('discountPrice', ''); 
+    }
     
     if (imageFile) {
       submitData.append('image', imageFile);
@@ -333,28 +340,34 @@ const MerchantProducts = () => {
             </div>
             
             <form onSubmit={handleSubmit}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Layout principal do formulário: 2 colunas no topo */}
+              <div className="flex flex-col md:flex-row gap-6">
                 
-                {/* Lado Esquerdo: Foto */}
-                <div 
-                  onClick={() => fileInputRef.current.click()} 
-                  className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-2xl p-4 h-56 hover:border-blue-400 hover:bg-blue-50/50 cursor-pointer overflow-hidden relative bg-gray-50 transition-colors group"
-                >
-                  {previewImage ? (
-                    <img src={previewImage} className="absolute inset-0 w-full h-full object-cover group-hover:opacity-75 transition-opacity" alt="Preview" />
-                  ) : (
-                    <>
-                      <ImageIcon className="text-gray-400 mb-3 group-hover:text-blue-500 transition-colors" size={40} />
-                      <span className="text-sm font-medium text-gray-500 group-hover:text-blue-600 transition-colors">Escolha uma foto</span>
-                    </>
-                  )}
-                  <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+                {/* Coluna 1: Imagem (Esquerda) */}
+                <div className="w-full md:w-5/12">
+                  <label className="block text-sm font-bold text-gray-700 mb-1">Foto da peça</label>
+                  <div 
+                    onClick={() => fileInputRef.current.click()} 
+                    className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-2xl p-4 h-56 hover:border-blue-400 hover:bg-blue-50/50 cursor-pointer overflow-hidden relative bg-gray-50 transition-colors group"
+                  >
+                    {previewImage ? (
+                      <img src={previewImage} className="absolute inset-0 w-full h-full object-cover group-hover:opacity-75 transition-opacity" alt="Preview" />
+                    ) : (
+                      <>
+                        <ImageIcon className="text-gray-400 mb-3 group-hover:text-blue-500 transition-colors" size={40} />
+                        <span className="text-sm font-medium text-gray-500 group-hover:text-blue-600 transition-colors">Escolha uma foto</span>
+                      </>
+                    )}
+                    <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+                  </div>
                 </div>
 
-                {/* Lado Direito: Campos Principais */}
-                <div className="space-y-4">
+                {/* Coluna 2: Informações principais (Direita) */}
+                <div className="w-full md:w-7/12 space-y-4">
+                  
+                  {/* Nome da peça */}
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Nome da peça</label>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Nome da peça *</label>
                     <input 
                       name="name" 
                       className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white" 
@@ -365,9 +378,10 @@ const MerchantProducts = () => {
                     />
                   </div>
                   
+                  {/* Preços: Grid para ficarem perfeitamente lado a lado */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-bold text-gray-700 mb-1">Preço</label>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Preço *</label>
                       <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">R$</span>
                         <input 
@@ -381,31 +395,54 @@ const MerchantProducts = () => {
                         />
                       </div>
                     </div>
+
+                    {/* Preço Promocional */}
                     <div>
-                      <label className="block text-sm font-bold text-gray-700 mb-1">Estoque</label>
-                      <input 
-                        type="text" 
-                        name="stock" 
-                        className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white" 
-                        value={formData.stock} 
-                        onChange={handleInputChange} 
-                        placeholder="0"
-                        maxLength={6}
-                        required 
-                      />
+                      <label className="block text-sm font-bold text-gray-700 mb-1 truncate" title="Preço promocional">
+                        Preço promocional
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">R$</span>
+                        <input 
+                          type="number" 
+                          step="0.01"
+                          min="0"
+                          name="discountPrice"
+                          value={formData.discountPrice || ''} 
+                          onChange={(e) => setFormData({ ...formData, discountPrice: e.target.value })} 
+                          placeholder="0.00" 
+                          className="w-full border border-gray-300 rounded-xl py-3 pl-10 pr-4 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white font-medium" 
+                        />
+                      </div>
+                      <p className="text-[11px] text-gray-500 mt-1 leading-tight">Em branco = sem oferta</p>
                     </div>
                   </div>
-                </div>
 
-                {/* Descrição com Editor de Texto Rico */}
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-bold text-gray-700 mb-1">Descrição</label>
-                  <RichTextEditor 
-                    value={formData.description} 
-                    onChange={(val) => setFormData({ ...formData, description: val })} 
-                    placeholder="Descreva os detalhes e características do seu produto"
-                  />
+                  {/* Estoque */}
+                  <div className="w-1/2 pr-2">
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Estoque *</label>
+                    <input 
+                      type="text" 
+                      name="stock" 
+                      className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white" 
+                      value={formData.stock} 
+                      onChange={handleInputChange}
+                      placeholder="0"
+                      maxLength={6}
+                      required 
+                    />
+                  </div>
                 </div>
+              </div>
+
+              {/* Linha de baixo: Descrição ocupando tudo */}
+              <div className="mt-6">
+                <label className="block text-sm font-bold text-gray-700 mb-1">Descrição</label>
+                <RichTextEditor 
+                  value={formData.description} 
+                  onChange={(val) => setFormData({ ...formData, description: val })} 
+                  placeholder="Descreva os detalhes e características do seu produto"
+                />
               </div>
 
               {/* Botões do Rodapé */}

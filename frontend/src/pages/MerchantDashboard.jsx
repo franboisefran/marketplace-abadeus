@@ -6,10 +6,19 @@ import AttentionCards from "../components/AttentionCards";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const DashboardSidebar = () => {
+  // Ajustamos o estado inicial para espelhar EXATAMENTE o que vem do backend
   const [dashboardData, setDashboardData] = useState({
+    metrics: {
+      activeProducts: 0,
+      todayOrders: 0,
+      averageRating: 0,
+      storeVisits: 0
+    },
+    orders: [],
     lowStock: [],
     pendingOrdersCount: 0,
-    recentActivities: []
+    recentActivities: [],
+    salesChart: []
   });
   const [isLoading, setIsLoading] = useState(true);
 
@@ -21,12 +30,38 @@ const DashboardSidebar = () => {
     try {
       setIsLoading(true);
       const response = await api.get('/merchant/dashboard');
-      setDashboardData(response.data);
+      
+      // Mesclamos os dados recebidos com o estado padrão para evitar erros se faltar algo
+      setDashboardData(prev => ({
+        ...prev,
+        ...response.data
+      }));
     } catch (error) {
       console.error('Erro ao carregar dashboard:', error);
       toast.error('Não foi possível carregar os dados do painel. Tente novamente mais tarde!');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // Funções de formatação de status
+  const getStatusStyle = (status) => {
+    switch (status) {
+      case 'PENDING': return 'bg-yellow-50 text-yellow-700 border-yellow-200';
+      case 'PAID': return 'bg-blue-50 text-blue-700 border-blue-200';
+      case 'SHIPPED': return 'bg-green-50 text-green-700 border-green-200';
+      case 'CANCELED': return 'bg-red-50 text-red-700 border-red-200';
+      default: return 'bg-gray-50 text-gray-700 border-gray-200';
+    }
+  };
+
+  const getStatusText = (status) => {
+    switch (status) {
+      case 'PENDING': return 'Pendente';
+      case 'PAID': return 'Pago';
+      case 'SHIPPED': return 'Enviado';
+      case 'CANCELED': return 'Cancelado';
+      default: return status;
     }
   };
 
@@ -47,14 +82,14 @@ const DashboardSidebar = () => {
         />
       )}
 
-      {/* CARDS DE RESUMO */}
+      {/* CARDS DE RESUMO (Agora lendo de dashboardData.metrics) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between h-32 hover:shadow-md transition-shadow">
           <div className="flex justify-between items-start">
             <span className="text-sm font-medium text-gray-500">Produtos ativos</span>
             <div className="p-2 bg-blue-50 text-blue-600 rounded-xl"><Package size={18} /></div>
           </div>
-          <span className="text-3xl font-extrabold text-gray-900">{dashboardData.activeProducts || 0}</span>
+          <span className="text-3xl font-extrabold text-gray-900">{dashboardData.metrics?.activeProducts || 0}</span>
         </div>
 
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between h-32 hover:shadow-md transition-shadow">
@@ -62,7 +97,7 @@ const DashboardSidebar = () => {
             <span className="text-sm font-medium text-gray-500">Pedidos hoje</span>
             <div className="p-2 bg-green-50 text-green-600 rounded-xl"><ShoppingCart size={18} /></div>
           </div>
-          <span className="text-3xl font-extrabold text-gray-900">{dashboardData.ordersToday || 0}</span>
+          <span className="text-3xl font-extrabold text-gray-900">{dashboardData.metrics?.todayOrders || 0}</span>
         </div>
 
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between h-32 hover:shadow-md transition-shadow">
@@ -70,7 +105,7 @@ const DashboardSidebar = () => {
             <span className="text-sm font-medium text-gray-500">Avaliação média</span>
             <div className="p-2 bg-yellow-50 text-yellow-600 rounded-xl"><Star size={18} /></div>
           </div>
-          <span className="text-3xl font-extrabold text-gray-900">{dashboardData.averageRating || '0.0'}</span>
+          <span className="text-3xl font-extrabold text-gray-900">{dashboardData.metrics?.averageRating || '0.0'}</span>
         </div>
 
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between h-32 hover:shadow-md transition-shadow">
@@ -78,7 +113,7 @@ const DashboardSidebar = () => {
             <span className="text-sm font-medium text-gray-500">Visitas na loja</span>
             <div className="p-2 bg-purple-50 text-purple-600 rounded-xl"><TrendingUp size={18} /></div>
           </div>
-          <span className="text-3xl font-extrabold text-gray-900">{dashboardData.storeVisits || 0}</span>
+          <span className="text-3xl font-extrabold text-gray-900">{dashboardData.metrics?.storeVisits || 0}</span>
         </div>
       </div>
 
@@ -124,11 +159,45 @@ const DashboardSidebar = () => {
           <div className="p-6 border-b border-gray-100">
             <h3 className="text-lg font-bold text-gray-900">Últimos pedidos</h3>
           </div>
-          <div className="p-12 text-center text-gray-500 flex flex-col items-center justify-center flex-grow">
-            <ShoppingCart size={40} className="text-gray-300 mb-3" />
-            <p className="font-medium text-gray-600">Nenhum pedido recente</p>
-            <p className="text-sm text-gray-400 mt-1">Os pedidos aparecerão aqui em breve.</p>
-          </div>
+          
+          {isLoading ? (
+             <div className="p-12 text-center text-gray-400 flex-grow">Carregando pedidos...</div>
+          ) : dashboardData.orders && dashboardData.orders.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-gray-50 text-gray-500 text-xs font-bold uppercase tracking-wider border-b border-gray-100">
+                    <th className="p-4 pl-6">Pedido</th>
+                    <th className="p-4">Cliente</th>
+                    <th className="p-4">Data</th>
+                    <th className="p-4 text-center">Status</th>
+                    <th className="p-4 text-right pr-6">Total</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 text-sm">
+                  {dashboardData.orders.map((order, idx) => (
+                    <tr key={idx} className="hover:bg-gray-50/70 transition-colors">
+                      <td className="p-4 pl-6 font-bold text-gray-900">{order.id}</td>
+                      <td className="p-4 text-gray-600">{order.customerName || 'Cliente Anônimo'}</td>
+                      <td className="p-4 text-gray-500">{order.createdAt}</td>
+                      <td className="p-4 text-center">
+                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${getStatusStyle(order.status)}`}>
+                          {getStatusText(order.status)}
+                        </span>
+                      </td>
+                      <td className="p-4 text-right font-medium pr-6">{order.totalAmount || order.total}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="p-12 text-center text-gray-500 flex flex-col items-center justify-center flex-grow">
+              <ShoppingCart size={40} className="text-gray-300 mb-3" />
+              <p className="font-medium text-gray-600">Nenhum pedido recente</p>
+              <p className="text-sm text-gray-400 mt-1">Os pedidos aparecerão aqui em breve.</p>
+            </div>
+          )}
         </div>
 
         {/* Timeline de Atividades Recentes */}
@@ -137,7 +206,7 @@ const DashboardSidebar = () => {
           
           {isLoading ? (
             <p className="text-sm text-gray-500 text-center py-4">Carregando atividades...</p>
-          ) : dashboardData.recentActivities.length === 0 ? (
+          ) : dashboardData.recentActivities && dashboardData.recentActivities.length === 0 ? (
             <div className="text-center py-8 text-gray-500 flex flex-col items-center">
               <ShoppingBag size={32} className="mx-auto mb-3 text-gray-300" />
               <p className="font-medium text-gray-600">Sem atividades</p>

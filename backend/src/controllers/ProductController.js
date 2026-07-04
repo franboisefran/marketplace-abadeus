@@ -3,7 +3,7 @@ const { prisma } = require('../lib/prisma');
 const ProductController = {
   async create(req, res) {
     try {
-      const { name, description, price, stock } = req.body;
+      const { name, description, price, stock, status, discountPrice } = req.body;
       const merchantId = req.userId;
 
       if (!name || !price || !stock) {
@@ -17,7 +17,9 @@ const ProductController = {
           name,
           description,
           price: parseFloat(price),
-          stock: parseInt(stock),
+          stock: parseInt(stock, 10),
+          status: status || 'ACTIVE',
+          discountPrice: discountPrice ? parseFloat(discountPrice) : null,
           imageUrl,
           merchantId
         }
@@ -47,7 +49,8 @@ const ProductController = {
   async update(req, res) {
     try {
       const { id } = req.params;
-      const { name, description, price, stock, existingImageUrl } = req.body;
+      
+      const { name, description, price, stock, status, discountPrice, existingImageUrl } = req.body;
       const merchantId = req.userId;
 
       const product = await prisma.product.findFirst({
@@ -64,7 +67,9 @@ const ProductController = {
           name,
           description,
           price: parseFloat(price),
-          stock: parseInt(stock),
+          stock: parseInt(stock, 10),
+          status: status || product.status,
+          discountPrice: discountPrice ? parseFloat(discountPrice) : null,
           imageUrl
         }
       });
