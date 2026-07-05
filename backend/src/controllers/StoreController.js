@@ -7,17 +7,17 @@ const StoreController = {
         name, description, category, phone, address, 
         existingLogoUrl, existingBannerUrl, instagram, productionTime, businessHours 
       } = req.body;
-      const merchantId = req.userId; 
+      const merchantId = parseInt(req.userId, 10); 
 
       if (!name || !category || !phone || !address) {
         return res.status(400).json({ error: 'Todos os campos obrigatórios devem ser preenchidos!' });
       }
 
-      const logoUrl = req.files && req.files['logo'] 
+      const logoUrl = req.files && req.files['logo'] && req.files['logo'].length > 0
         ? `/uploads/${req.files['logo'][0].filename}` 
         : existingLogoUrl;
         
-      const bannerUrl = req.files && req.files['banner'] 
+      const bannerUrl = req.files && req.files['banner'] && req.files['banner'].length > 0
         ? `/uploads/${req.files['banner'][0].filename}` 
         : existingBannerUrl;
 
@@ -43,7 +43,7 @@ const StoreController = {
 
   async getStore(req, res) {
     try {
-      const merchantId = req.userId;
+      const merchantId = parseInt(req.userId, 10);
       const store = await prisma.store.findUnique({ where: { merchantId: merchantId } });
       return res.status(200).json(store || {});
     } catch (error) {

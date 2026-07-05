@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useState, useEffect, useContext } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import ClientNavbar from '../components/ClientNavbar';
-import { Store } from 'lucide-react';
+import { Store, MessageSquare } from 'lucide-react';
+import { AuthContext } from '../contexts/AuthContext';
+import api from '../services/api';
+import { toast } from 'sonner';
 
 const categoryMap = {
   'FOOD_BEVERAGE': 'Alimentos e Bebidas',
@@ -19,8 +22,31 @@ const categoryMap = {
 
 export default function StoreDetailsClient() {
   const { id } = useParams();
+  const { user } = useContext(AuthContext);
+  const navigate = useNavigate();
+
   const [store, setStore] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const handleContactStore = async () => {
+    if (!user) {
+      toast.error('Você precisa estar logado para enviar uma mensagem!');
+      navigate('/login');
+      return;
+    }
+
+    try {
+      const res = await api.post('/chat/conversations', {
+        merchantId: store.merchantId,
+        storeId: store.id
+      });
+      
+      navigate(`/chat?id=${res.data.id}`);
+    } catch (err) {
+      console.error('Erro ao iniciar conversa:', err);
+      toast.error(err.response?.data?.error || 'Erro ao iniciar conversa com a loja.');
+    }
+  };
 
   useEffect(() => {
     fetch(`http://localhost:3000/api/stores/${id}`)
@@ -99,6 +125,15 @@ export default function StoreDetailsClient() {
               dangerouslySetInnerHTML={{ __html: store.description }}
             />
           )}
+
+          {/* Botão de contato */}
+          <button
+            onClick={handleContactStore}
+            className="mt-5 flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-200"
+          >
+            <MessageSquare size={18} />
+            Conversar com a loja
+          </button>
         </div>
       </div>
 

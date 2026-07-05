@@ -10,6 +10,7 @@ const DashboardController = require('./controllers/DashboardController');
 const HomeController = require('./controllers/HomeController');
 const UserController = require('./controllers/UserController');
 const AdminController = require('./controllers/AdminController');
+const ChatController = require('./controllers/ChatController');
 
 const authMiddleware = require('./middlewares/authMiddleware');
 const roleMiddleware = require('./middlewares/roleMiddleware');
@@ -33,6 +34,15 @@ router.get('/products', authMiddleware, (req, res) => {
     userRole: req.userRole 
   });
 });
+
+// CHAT & MESSAGES ROUTES
+router.get('/chat/stream', authMiddleware, ChatController.stream);
+router.post('/chat/conversations', authMiddleware, ChatController.createConversation);
+router.get('/chat/conversations', authMiddleware, ChatController.getConversations);
+router.get('/chat/conversations/:id/messages', authMiddleware, ChatController.getMessages);
+router.post('/chat/conversations/:id/messages', authMiddleware, ChatController.sendMessage);
+router.post('/chat/messages/:id/offer-action', authMiddleware, ChatController.handleOfferAction);
+router.post('/chat/conversations/:id/counter-offer', authMiddleware, ChatController.sendCounterOffer);
 
 // MERCHANT & ADMIN ROUTES
 router.post('/merchant/products', authMiddleware, roleMiddleware(['MERCHANT']), upload.single('image'), ProductController.create);

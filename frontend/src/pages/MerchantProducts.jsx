@@ -90,7 +90,8 @@ const MerchantProducts = () => {
     description: '',
     price: '',
     stock: '',
-    existingImageUrl: ''
+    existingImageUrl: '',
+    allowsOffers: false
   });
 
   useEffect(() => {
@@ -136,7 +137,7 @@ const MerchantProducts = () => {
   };
 
   const openModalForNew = () => {
-    setFormData({ id: null, name: '', description: '', price: '', stock: '', existingImageUrl: '' });
+    setFormData({ id: null, name: '', description: '', price: '', stock: '', existingImageUrl: '', allowsOffers: false });
     setImageFile(null);
     setPreviewImage('');
     setIsModalOpen(true);
@@ -154,7 +155,8 @@ const MerchantProducts = () => {
       description: product.description || '',
       price: formattedPrice,
       stock: product.stock !== null ? String(product.stock) : '',
-      existingImageUrl: product.imageUrl || ''
+      existingImageUrl: product.imageUrl || '',
+      allowsOffers: product.allowsOffers || false
     });
     setImageFile(null);
     setPreviewImage(product.imageUrl ? `http://localhost:3000${product.imageUrl}` : '');
@@ -181,6 +183,7 @@ const MerchantProducts = () => {
     
     submitData.append('stock', formData.stock);
     submitData.append('existingImageUrl', formData.existingImageUrl);
+    submitData.append('allowsOffers', formData.allowsOffers);
     
     if (imageFile) {
       submitData.append('image', imageFile);
@@ -394,6 +397,20 @@ const MerchantProducts = () => {
                         required 
                       />
                     </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-2">
+                    <input 
+                      type="checkbox" 
+                      id="allowsOffers"
+                      name="allowsOffers" 
+                      className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer" 
+                      checked={formData.allowsOffers || false} 
+                      onChange={(e) => setFormData({ ...formData, allowsOffers: e.target.checked })} 
+                    />
+                    <label htmlFor="allowsOffers" className="text-sm font-semibold text-gray-700 cursor-pointer select-none">
+                      Permitir ofertas de preço neste produto
+                    </label>
                   </div>
                 </div>
 

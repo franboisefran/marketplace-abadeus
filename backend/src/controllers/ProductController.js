@@ -12,6 +12,8 @@ const ProductController = {
 
       const imageUrl = req.file ? `/uploads/${req.file.filename}` : null;
 
+      const allowsOffers = req.body.allowsOffers === 'true' || req.body.allowsOffers === true;
+
       const product = await prisma.product.create({
         data: {
           name,
@@ -19,7 +21,8 @@ const ProductController = {
           price: parseFloat(price),
           stock: parseInt(stock),
           imageUrl,
-          merchantId
+          merchantId,
+          allowsOffers
         }
       });
 
@@ -58,6 +61,8 @@ const ProductController = {
 
       const imageUrl = req.file ? `/uploads/${req.file.filename}` : existingImageUrl;
 
+      const allowsOffers = req.body.allowsOffers === 'true' || req.body.allowsOffers === true;
+
       const updatedProduct = await prisma.product.update({
         where: { id: parseInt(id) },
         data: {
@@ -65,7 +70,8 @@ const ProductController = {
           description,
           price: parseFloat(price),
           stock: parseInt(stock),
-          imageUrl
+          imageUrl,
+          allowsOffers
         }
       });
 

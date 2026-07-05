@@ -31,6 +31,11 @@ model User {
   products  Product[]
   orders    Order[]
   store     Store?
+
+  // Relações: Chat
+  clientConversations   Conversation[] @relation("ClientConversations")
+  merchantConversations Conversation[] @relation("MerchantConversations")
+  sentMessages          Message[]      @relation("SentMessages")
 }
 
 model Address {
@@ -60,11 +65,16 @@ model Product {
   
   merchantId  Int
   merchant    User     @relation(fields: [merchantId], references: [id])
+  allowsOffers Boolean  @default(false)
   
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   orderItems OrderItem[]
+
+  // Relações: Chat
+  conversations Conversation[]
+
 }
 
 model Order {
@@ -107,4 +117,98 @@ model Store {
   
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+
+  // Relações: Chat
+  conversations Conversation[]
+}
+
+//Chat de conversas
+enum MessageType {
+  TEXT
+  IMAGE
+  SYSTEM
+  OFFER
+  COUNTER_OFFER
+}
+
+enum ConversationStatus {
+  ACTIVE
+  CLOSED
+  BLOCKED
+}
+
+model Conversation {
+  id Int @id @default(autoincrement())
+
+  clientId   Int
+  merchantId Int
+  productId  Int?
+  storeId    Int?
+
+  client   User @relation("ClientConversations", fields: [clientId], references: [id])
+  merchant User @relation("MerchantConversations", fields: [merchantId], references: [id])
+
+  product Product? @relation(fields: [productId], references: [id])
+  store   Store?   @relation(fields: [storeId], references: [id])
+
+  status ConversationStatus @default(ACTIVE)
+
+  lastMessageText String?
+  lastMessageAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages Message[]
+
+  @@index([clientId])
+  @@index([merchantId])
+  @@index([productId])
+  @@index([storeId])
+  @@index([lastMessageAt])
+}
+
+model Message {
+  id Int @id @default(autoincrement())
+
+  conversationId Int
+  senderId       Int
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("SentMessages", fields: [senderId], references: [id])
+
+  type MessageType @default(TEXT)
+
+  text String?
+
+  isRead Boolean @default(false)
+  readAt DateTime?
+
+  offerAmount Float?
+  offerStatus String? // PENDING, ACCEPTED, REJECTED, COUNTERED
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  attachments MessageAttachment[]
+
+  @@index([conversationId])
+  @@index([senderId])
+  @@index([createdAt])
+}
+
+model MessageAttachment {
+  id Int @id @default(autoincrement())
+
+  messageId Int
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  url      String
+  fileName String?
+  mimeType String?
+  size     Int?
+
+  createdAt DateTime @default(now())
+
+  @@index([messageId])
 }
