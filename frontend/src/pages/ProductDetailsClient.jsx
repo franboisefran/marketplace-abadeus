@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import ClientNavbar from '../components/ClientNavbar';
-import { ShoppingCart, Store, MessageSquare, Tags, X } from 'lucide-react';
-import { CartContext } from '../contexts/CartContext';
-import { AuthContext } from '../contexts/AuthContext';
-import api from '../services/api';
+import { MessageSquare, ShoppingCart, Store, Tags, X } from 'lucide-react';
+import { useContext, useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import ClientNavbar from '../components/ClientNavbar';
+import { AuthContext } from '../contexts/AuthContext';
+import { CartContext } from '../contexts/CartContext';
+import api from '../services/api';
+import { getImageUrl } from '../utils/formatters';
 
 export default function ProductDetailsClient() {
   const { id } = useParams();
@@ -95,10 +96,9 @@ export default function ProductDetailsClient() {
   };
 
   useEffect(() => {
-    fetch(`http://localhost:3000/api/products/${id}`)
-      .then(res => res.json())
-      .then(data => {
-        setProduct(data);
+    api.get(`/products/${id}`)
+      .then(response => {
+        setProduct(response.data);
         setLoading(false);
       })
       .catch(err => {
@@ -109,7 +109,7 @@ export default function ProductDetailsClient() {
 
   const handleAddToCart = () => {
     addToCart(product, quantity);
-    alert(`Adicionado ${quantity}x ${product.name} ao carrinho!`);
+    toast.success(`Adicionado ${quantity}x "${product.name}" ao carrinho!`);
   };
 
   if (loading) {
@@ -158,7 +158,7 @@ export default function ProductDetailsClient() {
           <div className="w-full md:w-1/2 bg-gray-100 flex items-center justify-center p-8 min-h-[400px]">
             {product.imageUrl ? (
               <img 
-                src={`http://localhost:3000${product.imageUrl}`} 
+                src={getImageUrl(product.imageUrl)} 
                 alt={product.name} 
                 className="max-w-full max-h-[500px] object-contain rounded-lg shadow-sm"
               />
@@ -177,7 +177,7 @@ export default function ProductDetailsClient() {
             {store && (
               <Link to={`/store/${store.id}`} className="text-sm text-blue-600 font-semibold mb-2 hover:underline flex items-center gap-2">
                 {store.logoUrl ? (
-                   <img src={`http://localhost:3000${store.logoUrl}`} alt="Logo" className="w-6 h-6 rounded-full border border-gray-200 object-cover" />
+                   <img src={getImageUrl(store.logoUrl)} alt="Logo" className="w-6 h-6 rounded-full border border-gray-200 object-cover" />
                 ) : (
                    <Store size={16} />
                 )}
@@ -187,8 +187,26 @@ export default function ProductDetailsClient() {
 
             <h1 className="text-3xl font-bold text-gray-900 mb-4">{product.name}</h1>
             
-            <div className="text-3xl font-extrabold text-gray-900 mb-6">
-              R$ {product.price.toFixed(2).replace('.', ',')}
+            <div className="mb-6">
+              {product.discountPrice ? (
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="bg-red-100 text-red-700 text-sm font-extrabold px-2.5 py-1 rounded-md uppercase tracking-wider">
+                      {Math.round(((product.price - product.discountPrice) / product.price) * 100)}% OFF
+                    </span>
+                    <span className="text-lg text-gray-400 line-through font-medium">
+                      R$ {Number(product.price).toFixed(2).replace('.', ',')}
+                    </span>
+                  </div>
+                  <span className="text-3xl font-extrabold text-green-600">
+                    R$ {Number(product.discountPrice).toFixed(2).replace('.', ',')}
+                  </span>
+                </div>
+              ) : (
+                <div className="text-3xl font-extrabold text-gray-900">
+                  R$ {Number(product.price).toFixed(2).replace('.', ',')}
+                </div>
+              )}
             </div>
 
             {/* Descrição do produto */}

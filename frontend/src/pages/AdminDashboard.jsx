@@ -42,8 +42,8 @@ const AdminDashboard = () => {
     <div className="space-y-8">
       {/* Cabeçalho */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Visão Geral do Admin</h1>
-        <p className="text-gray-500 mt-1">Acompanhe os números gerais do Marketplace Abadeus.</p>
+        <h1 className="text-2xl font-bold text-gray-900">Dados gerais</h1>
+        <p className="text-gray-500 mt-1">Acompanhe os números gerais do Marketplace Abadeus</p>
       </div>
 
       {/* Cards de Estatísticas */}
@@ -66,10 +66,10 @@ const AdminDashboard = () => {
         })}
       </div>
 
-      {/* Tabela de Lojas Recentes */}
+      {/* Tabela de lojas recentes */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
         <div className="p-5 border-b border-gray-100">
-          <h2 className="text-lg font-bold text-gray-900">Lojas Recentes</h2>
+          <h2 className="text-lg font-bold text-gray-900">Lojas recentes</h2>
           <p className="text-sm text-gray-500 mt-0.5">Últimas lojas cadastradas na plataforma</p>
         </div>
         <div className="overflow-x-auto">
@@ -86,7 +86,7 @@ const AdminDashboard = () => {
               {recentStores.length === 0 ? (
                 <tr>
                   <td colSpan="4" className="px-5 py-8 text-center text-gray-400">
-                    Nenhuma loja cadastrada ainda.
+                    Nenhuma loja cadastrada ainda
                   </td>
                 </tr>
               ) : (

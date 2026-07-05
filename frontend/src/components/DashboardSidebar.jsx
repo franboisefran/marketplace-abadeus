@@ -15,7 +15,6 @@ const Sidebar = () => {
   const getNavigationGroups = () => {
     const role = user?.role || 'CLIENT';
     
-    // Mantenha o resto da sua lógica de grupos aqui
     if (role === 'MERCHANT') {
       return [
         { title: null, items: [{ name: 'Início', icon: LayoutDashboard, path: '/merchant/dashboard' }] },
@@ -50,7 +49,7 @@ const Sidebar = () => {
 
   return (
     <aside className="w-64 bg-white border-r border-gray-200 flex flex-col shadow-sm z-10">
-      {/* Logo / Título */}
+      {/* Logo/Título */}
       <div className="h-16 flex items-center px-6 border-b border-gray-100 font-extrabold text-xl text-gray-900 tracking-tight">
         Marketplace <span className="text-orange-500 ml-1.5">Abadeus</span>
       </div>
@@ -87,7 +86,7 @@ const Sidebar = () => {
         ))}
       </nav>
 
-      {/* Botão de Sair */}
+      {/* Botão de sair */}
       <div className="p-4 border-t border-gray-100">
         <button 
           onClick={logout}

@@ -4,6 +4,8 @@ import { CartContext } from '../contexts/CartContext';
 import { AuthContext } from '../contexts/AuthContext'; 
 import ClientNavbar from '../components/ClientNavbar';
 import { Trash2, Plus, Minus, ShoppingBag } from 'lucide-react';
+import { toast } from 'sonner';
+import { getImageUrl } from '../utils/formatters';
 
 export default function CartClient() {
   const { cartItems, addToCart, removeFromCart, clearCart, cartTotal } = useContext(CartContext);
@@ -14,7 +16,7 @@ export default function CartClient() {
     if (user) {
       navigate('/checkout'); 
     } else {
-      alert('Para finalizar a compra, por favor, faça o login');
+      toast.info('Para finalizar a compra, por favor, faça o login');
       navigate('/login');
     }
   };
@@ -60,7 +62,7 @@ export default function CartClient() {
                     <div className="col-span-6 flex items-center gap-4 w-full">
                       <div className="w-20 h-20 bg-gray-100 rounded-lg flex-shrink-0 flex items-center justify-center overflow-hidden">
                         {item.imageUrl ? (
-                          <img src={`http://localhost:3000${item.imageUrl}`} alt={item.name} className="w-full h-full object-cover" />
+                          <img src={getImageUrl(item.imageUrl)} alt={item.name} className="w-full h-full object-cover" />
                         ) : (
                           <ShoppingBag size={24} className="text-gray-400" />
                         )}

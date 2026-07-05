@@ -6,7 +6,6 @@ const MerchantController = require('./controllers/MerchantController');
 const ProductController = require('./controllers/ProductController');
 const StoreController = require('./controllers/StoreController');
 const OrderController = require('./controllers/OrderController');
-const DashboardController = require('./controllers/DashboardController');
 const HomeController = require('./controllers/HomeController');
 const UserController = require('./controllers/UserController');
 const AdminController = require('./controllers/AdminController');
@@ -25,6 +24,7 @@ router.get('/home', HomeController.index);
 router.get('/stores', HomeController.listStores);
 router.get('/products/:id', HomeController.getProductDetails);
 router.get('/stores/:id', HomeController.getStoreDetails);
+router.get('/stores/:id/reviews', StoreController.getStoreReviews);
 
 // PROTECTED ROUTES (Token required, any role)
 router.get('/products', authMiddleware, (req, res) => {
@@ -57,7 +57,7 @@ router.get('/merchant/orders', authMiddleware, roleMiddleware(['MERCHANT']), Ord
 router.put('/merchant/orders/:id/status', authMiddleware, roleMiddleware(['MERCHANT']), OrderController.updateStatus);
 router.post('/checkout', authMiddleware, OrderController.create);
 router.get('/merchant/dashboard/sales', authMiddleware, roleMiddleware(['MERCHANT']), MerchantController.getSalesStats);
-router.get('/merchant/dashboard', authMiddleware, roleMiddleware(['MERCHANT']), DashboardController.getDashboardData);
+router.get('/merchant/dashboard', authMiddleware, roleMiddleware(['MERCHANT']), MerchantController.getDashboard);
 
 // CLIENT ROUTES
 router.put('/users/profile', authMiddleware, roleMiddleware(['CLIENT']), upload.single('avatar'), UserController.updateProfile);
@@ -67,6 +67,7 @@ router.put('/users/address/:id', authMiddleware, roleMiddleware(['CLIENT']), Use
 router.delete('/users/address/:id', authMiddleware, roleMiddleware(['CLIENT']), UserController.deleteAddress);
 router.post('/orders', authMiddleware, roleMiddleware(['CLIENT']), OrderController.create);
 router.get('/orders/my-orders', authMiddleware, roleMiddleware(['CLIENT']), OrderController.listMyOrders);
+router.post('/stores/:id/reviews', authMiddleware, StoreController.addReview);
 
 // ADMIN EXCLUSIVE ROUTES
 router.get('/admin/dashboard', authMiddleware, roleMiddleware(['ADMIN']), AdminController.getDashboardStats);

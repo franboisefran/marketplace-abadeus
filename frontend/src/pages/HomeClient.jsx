@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { ShoppingBag, Sparkles } from 'lucide-react';
 import ClientNavbar from '../components/ClientNavbar';
 import { Link } from 'react-router-dom';
+import api from '../services/api';
+import { getImageUrl } from '../utils/formatters';
 
 const categoryMap = {
   'FOOD_BEVERAGE': 'Alimentos e Bebidas',
@@ -23,11 +25,10 @@ export default function HomeClient() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/home')
-      .then(res => res.json())
-      .then(data => {
-        setProducts(data.products || []);
-        setStores(data.stores || []);
+    api.get('/home')
+      .then(response => {
+        setProducts(response.data.products || []);
+        setStores(response.data.stores || []);
         setLoading(false);
       })
       .catch(err => {
@@ -35,6 +36,16 @@ export default function HomeClient() {
         setLoading(false);
       });
   }, []);
+
+  const promotionalProducts = products.filter(product => product.discountPrice !== null && product.discountPrice > 0);
+
+  const scrollToSection = (e, id) => {
+    e.preventDefault();
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   if (loading) {
     return (
@@ -52,7 +63,7 @@ export default function HomeClient() {
       {/* Hero Section */}
       <div className="relative bg-blue-600 overflow-hidden">
         
-        {/* Efeitos de Blur */}
+        {/* Efeitos de blur */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute -top-24 -left-24 w-96 h-96 bg-white rounded-full mix-blend-overlay opacity-10 blur-3xl"></div>
           <div className="absolute top-1/2 -right-12 w-72 h-72 bg-white rounded-full mix-blend-overlay opacity-10 blur-3xl"></div>
@@ -76,7 +87,7 @@ export default function HomeClient() {
           <div className="relative flex-shrink-0 flex flex-col md:flex-row gap-8 mt-8 md:mt-0 items-center">
             
             {/* Ticket 1: Ofertas do dia */}
-            <a href="#ofertas" className="bg-white rounded-xl shadow-2xl p-6 flex items-center gap-5 transform -rotate-2 md:-translate-y-6 hover:rotate-0 hover:translate-y-0 transition-all duration-300 select-none cursor-pointer">
+            <a href="#ofertas" onClick={(e) => scrollToSection(e, 'ofertas')} className="bg-white rounded-xl shadow-2xl p-6 flex items-center gap-5 transform -rotate-2 md:-translate-y-6 hover:rotate-0 hover:translate-y-0 transition-all duration-300 select-none cursor-pointer">
               <div className="bg-[#26a69a] p-4 rounded-full text-white">
                 <ShoppingBag size={36} strokeWidth={2.5} />
               </div>
@@ -89,7 +100,7 @@ export default function HomeClient() {
             </a>
 
             {/* Ticket 2: Ver novidades */}
-            <a href="#novidades" className="bg-white rounded-xl shadow-2xl p-6 flex items-center gap-5 rotate-2 md:translate-y-10 hover:rotate-0 hover:translate-y-0 transition-all duration-300 select-none cursor-pointer">
+            <a href="#novidades" onClick={(e) => scrollToSection(e, 'novidades')} className="bg-white rounded-xl shadow-2xl p-6 flex items-center gap-5 rotate-2 md:translate-y-10 hover:rotate-0 hover:translate-y-0 transition-all duration-300 select-none cursor-pointer">
               <div className="bg-indigo-500 p-4 rounded-full text-white">
                 <Sparkles size={36} strokeWidth={2.5} />
               </div>
@@ -108,7 +119,7 @@ export default function HomeClient() {
       {/* WRAPPER PRINCIPAL */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         
-        {/* Seção de Lojas em Destaque */}
+        {/* Seção de lojas em destaque */}
         <section className="mb-16">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">Lojas em destaque</h2>
           
@@ -126,13 +137,13 @@ export default function HomeClient() {
                 >
                   <div className="h-24 bg-gray-200 w-full object-cover">
                     {store.bannerUrl && (
-                      <img src={`http://localhost:3000${store.bannerUrl}`} alt={`Banner da ${store.name}`} className="h-full w-full object-cover" />
+                      <img src={getImageUrl(store.bannerUrl)} alt={`Banner da ${store.name}`} className="h-full w-full object-cover" />
                     )}
                   </div>
                   <div className="p-4 text-center -mt-10 relative">
                     <div className="w-16 h-16 bg-white rounded-full mx-auto border-4 border-white shadow flex items-center justify-center overflow-hidden">
                        {store.logoUrl ? (
-                          <img src={`http://localhost:3000${store.logoUrl}`} alt={`Logo da ${store.name}`} className="h-full w-full object-cover" />
+                         <img src={getImageUrl(store.logoUrl)} alt={`Logo da ${store.name}`} className="h-full w-full object-cover" />
                        ) : (
                          <span className="text-gray-400 font-bold text-xl">{store.name.charAt(0).toUpperCase()}</span>
                        )}
@@ -148,7 +159,7 @@ export default function HomeClient() {
           )}
         </section>
 
-        {/* Seção de Produtos (Novidades) */}
+        {/* Seção de produtos (Novidades) */}
         <section id="novidades" className="scroll-mt-24 mb-16">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">Novidades</h2>
           
@@ -166,7 +177,7 @@ export default function HomeClient() {
                 >
                   <div className="aspect-w-1 aspect-h-1 w-full bg-gray-100 flex items-center justify-center h-48">
                     {product.imageUrl ? (
-                      <img src={`http://localhost:3000${product.imageUrl}`} alt={product.name} className="object-cover w-full h-full" />
+                      <img src={getImageUrl(product.imageUrl)} alt={product.name} className="object-cover w-full h-full" />
                     ) : (
                       <span className="text-gray-400">Sem imagem</span>
                     )}
@@ -179,9 +190,31 @@ export default function HomeClient() {
                       {product.name}
                     </h3>
                     <div className="mt-auto flex items-center justify-between">
-                      <span className="text-lg font-bold text-gray-900">
-                        R$ {product.price.toFixed(2).replace('.', ',')}
-                      </span>
+                      
+                      {/* Área do preço */}
+                      <div>
+                        {product.discountPrice ? (
+                          <div className="flex flex-col">
+                            <div className="flex items-center gap-1.5 mb-0.5">
+                              <span className="bg-red-100 text-red-700 text-[10px] font-extrabold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">
+                                {Math.round(((product.price - product.discountPrice) / product.price) * 100)}% OFF
+                              </span>
+                              <span className="text-xs text-gray-400 line-through font-medium">
+                                R$ {Number(product.price).toFixed(2).replace('.', ',')}
+                              </span>
+                            </div>
+                            <span className="text-lg font-extrabold text-green-600">
+                              R$ {Number(product.discountPrice).toFixed(2).replace('.', ',')}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-lg font-bold text-gray-900">
+                            R$ {Number(product.price).toFixed(2).replace('.', ',')}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Botão de comprar */}
                       <button className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded text-sm transition">
                         Comprar
                       </button>
@@ -193,13 +226,69 @@ export default function HomeClient() {
           )}
         </section>
 
-        {/* Seção de Ofertas do Dia */}
+        {/* Seção de ofertas do dia */}
         <section id="ofertas" className="scroll-mt-24">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">Ofertas do dia</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            <div className="col-span-full text-center text-gray-500 py-10 bg-white rounded-lg border border-gray-200 border-dashed">
-              Nenhuma oferta disponível no momento
-            </div>
+            
+            {promotionalProducts.length === 0 ? (
+              <div className="col-span-full text-center text-gray-500 py-10 bg-white rounded-lg border border-gray-200 border-dashed">
+                Nenhuma oferta disponível no momento
+              </div>
+            ) : (
+              promotionalProducts.map((product) => (
+                <Link 
+                  key={product.id} 
+                  to={`/product/${product.id}`}
+                  className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col hover:shadow-lg transition cursor-pointer"
+                >
+                  
+                  {/* Imagem do produto */}
+                  <div className="aspect-w-1 aspect-h-1 w-full bg-gray-100 flex items-center justify-center h-48">
+                    {product.imageUrl ? (
+                      <img src={getImageUrl(product.imageUrl)} alt={product.name} className="object-cover w-full h-full hover:scale-105 transition-transform duration-300" />
+                    ) : (
+                      <span className="text-gray-400">Sem imagem</span>
+                    )}
+                  </div>
+
+                  {/* Detalhes do produto */}
+                  <div className="p-4 flex flex-col flex-grow">
+                    <span className="text-xs text-blue-600 font-medium mb-1">
+                      {product.merchant?.store?.name || 'Vendedor independente'}
+                    </span>
+                    <h3 className="text-md font-semibold text-gray-800 mb-2 line-clamp-2">
+                      {product.name}
+                    </h3>
+                    
+                    <div className="mt-auto flex items-center justify-between">
+                      {/* Área do preço com desconto */}
+                      <div>
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-1.5 mb-0.5">
+                            <span className="bg-red-100 text-red-700 text-[10px] font-extrabold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">
+                              {Math.round(((product.price - product.discountPrice) / product.price) * 100)}% OFF
+                            </span>
+                            <span className="text-xs text-gray-400 line-through font-medium">
+                              R$ {Number(product.price).toFixed(2).replace('.', ',')}
+                            </span>
+                          </div>
+                          <span className="text-lg font-extrabold text-green-600">
+                            R$ {Number(product.discountPrice).toFixed(2).replace('.', ',')}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Botão de comprar */}
+                      <button className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded text-sm transition">
+                        Comprar
+                      </button>
+                    </div>
+                  </div>
+                </Link>
+              ))
+            )}
+
           </div>
         </section>
 

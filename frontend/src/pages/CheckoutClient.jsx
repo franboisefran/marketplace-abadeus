@@ -4,6 +4,9 @@ import { CartContext } from '../contexts/CartContext';
 import { AuthContext } from '../contexts/AuthContext';
 import ClientNavbar from '../components/ClientNavbar';
 import { CheckCircle, Truck, FileText, MapPin } from 'lucide-react';
+import api from '../services/api';
+import { toast } from 'sonner';
+import { formatCEP, formatDocument } from '../utils/formatters';
 
 export default function CheckoutClient() {
   const { cartItems, cartTotal, clearCart } = useContext(CartContext);
@@ -27,19 +30,11 @@ export default function CheckoutClient() {
   useEffect(() => {
     const fetchAddresses = async () => {
       try {
-        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-        const response = await fetch('http://localhost:3000/api/users/profile', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          if (data.addresses && data.addresses.length > 0) {
-            setSavedAddresses(data.addresses);
-            
-            const defaultAddr = data.addresses.find(a => a.isDefault) || data.addresses[0];
-            handleSelectSavedAddress(defaultAddr);
-          }
+        const response = await api.get('/users/profile');
+        if (response.data?.addresses && response.data.addresses.length > 0) {
+          setSavedAddresses(response.data.addresses);
+          const defaultAddr = response.data.addresses.find(a => a.isDefault) || response.data.addresses[0];
+          handleSelectSavedAddress(defaultAddr);
         }
       } catch (error) {
         console.error('Erro ao buscar endereços:', error);
@@ -76,31 +71,11 @@ export default function CheckoutClient() {
 
     if (name === 'number') {
       value = value.replace(/\D/g, '');
-    }
-
-    if (name === 'cep') {
-      value = value.replace(/\D/g, '')
-                   .replace(/^(\d{5})(\d)/, '$1-$2')
-                   .slice(0, 9);
-    }
-
-    if (name === 'document') {
-      value = value.replace(/\D/g, '');
-      
-      if (value.length <= 11) {
-        value = value.replace(/(\d{3})(\d)/, '$1.$2')
-                     .replace(/(\d{3})(\d)/, '$1.$2')
-                     .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-      } else {
-        value = value.replace(/^(\d{2})(\d)/, '$1.$2')
-                     .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-                     .replace(/\.(\d{3})(\d)/, '.$1/$2')
-                     .replace(/(\d{4})(\d)/, '$1-$2')
-                     .slice(0, 18);
-      }
-    }
-
-    if (name === 'uf') {
+    } else if (name === 'cep') {
+      value = formatCEP(value);
+    } else if (name === 'document') {
+      value = formatDocument(value);
+    } else if (name === 'uf') {
       value = value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 2);
     }
 
@@ -136,28 +111,13 @@ export default function CheckoutClient() {
     };
 
     try {
-      const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-      const response = await fetch('http://localhost:3000/api/orders', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify(orderData)
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        clearCart();
-        alert('Pedido realizado com sucesso!');
-        navigate('/orders');
-      } else {
-        alert(data.error || 'Erro ao processar o pedido. Tente novamente mais tarde!');
-      }
+      await api.post('/orders', orderData);
+      clearCart();
+      toast.success('Pedido realizado com sucesso!');
+      navigate('/orders');
     } catch (error) {
       console.error('Erro na requisição:', error);
-      alert('Falha na comunicação com o servidor. Tente novamente mais tarde!');
+      toast.error(error.response?.data?.error || 'Erro ao processar o pedido. Tente novamente mais tarde!');
     } finally {
       setIsProcessing(false);
     }

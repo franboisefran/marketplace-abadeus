@@ -11,14 +11,24 @@ const MerchantOrders = () => {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  // Debounce para otimização da busca
   useEffect(() => {
-    fetchOrders();
-  }, []);
+    const delayDebounceFn = setTimeout(() => {
+      fetchOrders();
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchTerm, statusFilter]);
 
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const response = await api.get('/merchant/orders');
+      const response = await api.get('/merchant/orders', {
+        params: {
+          search: searchTerm || undefined,
+          status: statusFilter === 'ALL' ? undefined : statusFilter
+        }
+      });
       setOrders(response.data?.orders || []);
     } catch (error) {
       toast.error('Erro ao carregar pedidos. Tente novamente mais tarde!');
@@ -37,13 +47,6 @@ const MerchantOrders = () => {
       toast.error('Erro ao atualizar status. Tente novamente mais tarde!');
     }
   };
-
-  const filteredOrders = orders.filter(order => {
-    const matchesSearch = order.id.toString().includes(searchTerm) || 
-                          order.customerName.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'ALL' || order.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
 
   return (
     <div className="pt-4 pb-12 text-left space-y-8 max-w-7xl mx-auto">
@@ -93,7 +96,7 @@ const MerchantOrders = () => {
                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
              </svg>
           </div>
-        ) : filteredOrders.length === 0 ? (
+        ) : orders.length === 0 ? (
           <div className="p-16 text-center text-gray-500 flex flex-col items-center justify-center bg-gray-50/50">
             <Package size={56} className="mb-4 text-gray-300" />
             <p className="text-lg font-medium text-gray-600">Nenhum pedido encontrado</p>
@@ -113,7 +116,7 @@ const MerchantOrders = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 text-sm">
-                {filteredOrders.map((order) => (
+                {orders.map((order) => (
                   <tr key={order.id} className="hover:bg-gray-50/70 transition-colors">
                     <td className="p-4 pl-6 font-bold text-gray-700">#{order.id}</td>
                     <td className="p-4 font-bold text-gray-900">{order.customerName}</td>

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import ClientNavbar from '../components/ClientNavbar';
+import api from '../services/api';
+import { getImageUrl } from '../utils/formatters';
 
 const categoryMap = {
   'FOOD_BEVERAGE': 'Alimentos e Bebidas',
@@ -21,10 +23,9 @@ export default function StoresClient() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/stores')
-      .then(res => res.json())
-      .then(data => {
-        setStores(data || []);
+    api.get('/stores')
+      .then(response => {
+        setStores(response.data || []);
         setLoading(false);
       })
       .catch(err => {
@@ -75,7 +76,7 @@ export default function StoresClient() {
                 <div className="h-32 bg-gray-200 w-full relative overflow-hidden">
                   {store.bannerUrl ? (
                     <img 
-                      src={`http://localhost:3000${store.bannerUrl}`} 
+                      src={getImageUrl(store.bannerUrl)} 
                       alt={`Banner da ${store.name}`} 
                       className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" 
                     />
@@ -89,7 +90,7 @@ export default function StoresClient() {
                   {/* Logo */}
                   <div className="w-24 h-24 bg-white rounded-full border-4 border-white shadow-md flex items-center justify-center overflow-hidden z-10">
                      {store.logoUrl ? (
-                       <img src={`http://localhost:3000${store.logoUrl}`} alt={`Logo da ${store.name}`} className="h-full w-full object-cover" />
+                       <img src={getImageUrl(store.logoUrl)} alt={`Logo da ${store.name}`} className="h-full w-full object-cover" />
                      ) : (
                        <span className="text-gray-400 font-bold text-3xl">{store.name.charAt(0).toUpperCase()}</span>
                      )}

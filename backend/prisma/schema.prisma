@@ -31,11 +31,15 @@ model User {
   products  Product[]
   orders    Order[]
   store     Store?
+<<<<<<< HEAD
 
   // Relações: Chat
   clientConversations   Conversation[] @relation("ClientConversations")
   merchantConversations Conversation[] @relation("MerchantConversations")
   sentMessages          Message[]      @relation("SentMessages")
+=======
+  reviews   StoreReview[]
+>>>>>>> b5d4cffb6d54645e562db0b5de94dedc06b7e00d
 }
 
 model Address {
@@ -62,6 +66,7 @@ model Product {
   stock       Int      @default(0)
   status      String   @default("ACTIVE") // ACTIVE, INACTIVE
   imageUrl    String?
+  discountPrice Float?
   
   merchantId  Int
   merchant    User     @relation(fields: [merchantId], references: [id])
@@ -211,4 +216,21 @@ model MessageAttachment {
   createdAt DateTime @default(now())
 
   @@index([messageId])
+  reviews   StoreReview[]
+  visits          Int           @default(0)
+}
+
+model StoreReview {
+  id        Int      @id @default(autoincrement())
+  rating    Int      
+  comment   String?
+  createdAt DateTime @default(now())
+
+  // Cliente que fez a avaliação
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  
+  // Loja que recebeu a avaliação
+  storeId   Int
+  store     Store    @relation(fields: [storeId], references: [id])
 }

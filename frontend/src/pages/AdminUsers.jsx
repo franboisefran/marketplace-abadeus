@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Users, Search } from 'lucide-react';
 import api from '../services/api';
+import { toast } from 'sonner';
+import { getImageUrl } from '../utils/formatters';
 
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
@@ -16,7 +18,7 @@ const AdminUsers = () => {
       const response = await api.get('/admin/users');
       setUsers(response.data.users);
     } catch (error) {
-      console.error('Erro ao buscar usuarios:', error);
+      toast.error('Erro ao buscar usuários');
     } finally {
       setIsLoading(false);
     }
@@ -55,13 +57,11 @@ const AdminUsers = () => {
 
   return (
     <div className="space-y-6">
-      {/* Cabeçalho */}
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Usuários</h1>
-        <p className="text-gray-500 mt-1">Gerencie todos os usuários da plataforma.</p>
+        <p className="text-gray-500 mt-1">Gerencie todos os usuários da plataforma</p>
       </div>
 
-      {/* Barra de pesquisa */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
         <div className="p-4 border-b border-gray-100">
           <div className="relative max-w-sm">
@@ -76,7 +76,6 @@ const AdminUsers = () => {
           </div>
         </div>
 
-        {/* Tabela */}
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -92,7 +91,7 @@ const AdminUsers = () => {
               {filteredUsers.length === 0 ? (
                 <tr>
                   <td colSpan="5" className="px-5 py-8 text-center text-gray-400">
-                    {search ? 'Nenhum usuário encontrado.' : 'Nenhum usuário cadastrado ainda.'}
+                    {search ? 'Nenhum usuário encontrado' : 'Nenhum usuário cadastrado ainda'}
                   </td>
                 </tr>
               ) : (
@@ -100,8 +99,12 @@ const AdminUsers = () => {
                   <tr key={user.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-bold">
-                          {user.name.charAt(0).toUpperCase()}
+                        <div className="h-8 w-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-bold overflow-hidden shrink-0">
+                          {user.avatarUrl ? (
+                            <img src={getImageUrl(user.avatarUrl)} alt={user.name} className="w-full h-full object-cover" />
+                          ) : (
+                            user.name.charAt(0).toUpperCase()
+                          )}
                         </div>
                         <span className="text-sm font-medium text-gray-900">{user.name}</span>
                       </div>
@@ -119,7 +122,6 @@ const AdminUsers = () => {
           </table>
         </div>
 
-        {/* Rodapé */}
         <div className="p-4 border-t border-gray-100 text-sm text-gray-400">
           {filteredUsers.length} usuário(s) encontrado(s)
         </div>

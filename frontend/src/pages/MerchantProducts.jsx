@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ShoppingBag, Plus, Save, X, Edit, Trash2, Image as ImageIcon, Search, Bold, Italic, Underline as UnderlineIcon, List, ListOrdered } from 'lucide-react';
 import api from '../services/api';
 import { toast } from 'sonner';
+import { formatPrice, stripHtml } from '../utils/formatters';
 
 // --- IMPORTAÇÕES DO TIPTAP ---
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -91,16 +92,37 @@ const MerchantProducts = () => {
     price: '',
     stock: '',
     existingImageUrl: '',
-    allowsOffers: false
+    allowsOffers: false,
+    discountPrice: '',
+    existingImageUrl: ''
   });
 
+  // Limpeza de memória do previewImage
   useEffect(() => {
-    fetchProducts();
-  }, []);
+    return () => {
+      if (previewImage && previewImage.startsWith('blob:')) {
+        URL.revokeObjectURL(previewImage);
+      }
+    };
+  }, [previewImage]);
+
+  // Debounce para os filtros no backend
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      fetchProducts();
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchTerm, statusFilter]);
 
   const fetchProducts = async () => {
     try {
-      const response = await api.get('/merchant/products');
+      const response = await api.get('/merchant/products', {
+        params: {
+          search: searchTerm || undefined,
+          status: statusFilter === 'ALL' ? undefined : statusFilter
+        }
+      });
       setProducts(response.data?.products || []);
     } catch (error) {
       if (error.response?.status !== 401) {
@@ -114,12 +136,7 @@ const MerchantProducts = () => {
     let { name, value } = e.target;
 
     if (name === 'price') {
-      value = value.replace(/\D/g, ''); 
-      if (value !== '') {
-        value = (Number(value) / 100).toFixed(2) + '';
-        value = value.replace('.', ',');
-        value = value.replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
-      }
+      value = formatPrice(value);
     } 
     else if (name === 'stock') {
       value = value.replace(/\D/g, ''); 
@@ -131,6 +148,9 @@ const MerchantProducts = () => {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (previewImage && previewImage.startsWith('blob:')) {
+        URL.revokeObjectURL(previewImage);
+      }
       setImageFile(file);
       setPreviewImage(URL.createObjectURL(file)); 
     }
@@ -156,7 +176,9 @@ const MerchantProducts = () => {
       price: formattedPrice,
       stock: product.stock !== null ? String(product.stock) : '',
       existingImageUrl: product.imageUrl || '',
-      allowsOffers: product.allowsOffers || false
+      allowsOffers: product.allowsOffers || false,
+      discountPrice: product.discountPrice || '',
+      existingImageUrl: product.imageUrl || ''
     });
     setImageFile(null);
     setPreviewImage(product.imageUrl ? `http://localhost:3000${product.imageUrl}` : '');
@@ -166,8 +188,8 @@ const MerchantProducts = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // Validação da descrição
-    if (!formData.description || formData.description === '<p></p>') {
+    // Validação corrigida para o Tiptap
+    if (!stripHtml(formData.description)) {
       toast.error('Por favor, preencha a descrição do produto!');
       return;
     }
@@ -184,6 +206,12 @@ const MerchantProducts = () => {
     submitData.append('stock', formData.stock);
     submitData.append('existingImageUrl', formData.existingImageUrl);
     submitData.append('allowsOffers', formData.allowsOffers);
+
+    if (formData.discountPrice) {
+      submitData.append('discountPrice', formData.discountPrice);
+    } else {
+      submitData.append('discountPrice', ''); 
+    }
     
     if (imageFile) {
       submitData.append('image', imageFile);
@@ -217,12 +245,6 @@ const MerchantProducts = () => {
       toast.error('Erro ao excluir produto. Tente novamente!');
     }
   };
-
-  const filteredProducts = products.filter(product => {
-    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'ALL' || product.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
 
   return (
     <div className="pt-4 pb-12 text-left space-y-8 max-w-7xl mx-auto">
@@ -283,7 +305,7 @@ const MerchantProducts = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 text-sm">
-                {filteredProducts.map((product) => (
+                {products.map((product) => (
                   <tr key={product.id} className="hover:bg-gray-50/70 transition-colors">
                     <td className="p-4 pl-6">
                       <div className="w-14 h-14 rounded-xl bg-gray-100 overflow-hidden border border-gray-200 flex items-center justify-center">
@@ -336,28 +358,32 @@ const MerchantProducts = () => {
             </div>
             
             <form onSubmit={handleSubmit}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex flex-col md:flex-row gap-6">
                 
-                {/* Lado Esquerdo: Foto */}
-                <div 
-                  onClick={() => fileInputRef.current.click()} 
-                  className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-2xl p-4 h-56 hover:border-blue-400 hover:bg-blue-50/50 cursor-pointer overflow-hidden relative bg-gray-50 transition-colors group"
-                >
-                  {previewImage ? (
-                    <img src={previewImage} className="absolute inset-0 w-full h-full object-cover group-hover:opacity-75 transition-opacity" alt="Preview" />
-                  ) : (
-                    <>
-                      <ImageIcon className="text-gray-400 mb-3 group-hover:text-blue-500 transition-colors" size={40} />
-                      <span className="text-sm font-medium text-gray-500 group-hover:text-blue-600 transition-colors">Escolha uma foto</span>
-                    </>
-                  )}
-                  <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+                {/* Coluna 1: Imagem (Esquerda) */}
+                <div className="w-full md:w-5/12">
+                  <label className="block text-sm font-bold text-gray-700 mb-1">Foto da peça</label>
+                  <div 
+                    onClick={() => fileInputRef.current.click()} 
+                    className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-2xl p-4 h-56 hover:border-blue-400 hover:bg-blue-50/50 cursor-pointer overflow-hidden relative bg-gray-50 transition-colors group"
+                  >
+                    {previewImage ? (
+                      <img src={previewImage} className="absolute inset-0 w-full h-full object-cover group-hover:opacity-75 transition-opacity" alt="Preview" />
+                    ) : (
+                      <>
+                        <ImageIcon className="text-gray-400 mb-3 group-hover:text-blue-500 transition-colors" size={40} />
+                        <span className="text-sm font-medium text-gray-500 group-hover:text-blue-600 transition-colors">Escolha uma foto</span>
+                      </>
+                    )}
+                    <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+                  </div>
                 </div>
 
-                {/* Lado Direito: Campos Principais */}
-                <div className="space-y-4">
+                {/* Coluna 2: Informações principais (Direita) */}
+                <div className="w-full md:w-7/12 space-y-4">
+                  
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Nome da peça</label>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Nome da peça *</label>
                     <input 
                       name="name" 
                       className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white" 
@@ -370,7 +396,7 @@ const MerchantProducts = () => {
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-bold text-gray-700 mb-1">Preço</label>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Preço *</label>
                       <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">R$</span>
                         <input 
@@ -384,18 +410,25 @@ const MerchantProducts = () => {
                         />
                       </div>
                     </div>
+
                     <div>
-                      <label className="block text-sm font-bold text-gray-700 mb-1">Estoque</label>
-                      <input 
-                        type="text" 
-                        name="stock" 
-                        className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white" 
-                        value={formData.stock} 
-                        onChange={handleInputChange} 
-                        placeholder="0"
-                        maxLength={6}
-                        required 
-                      />
+                      <label className="block text-sm font-bold text-gray-700 mb-1 truncate" title="Preço promocional">
+                        Preço promocional
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">R$</span>
+                        <input 
+                          type="number" 
+                          step="0.01"
+                          min="0"
+                          name="discountPrice"
+                          value={formData.discountPrice || ''} 
+                          onChange={(e) => setFormData({ ...formData, discountPrice: e.target.value })} 
+                          placeholder="0.00" 
+                          className="w-full border border-gray-300 rounded-xl py-3 pl-10 pr-4 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white font-medium" 
+                        />
+                      </div>
+                      <p className="text-[11px] text-gray-500 mt-1 leading-tight">Em branco = sem oferta</p>
                     </div>
                   </div>
 
@@ -412,20 +445,32 @@ const MerchantProducts = () => {
                       Permitir ofertas de preço neste produto
                     </label>
                   </div>
-                </div>
 
-                {/* Descrição com Editor de Texto Rico */}
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-bold text-gray-700 mb-1">Descrição</label>
-                  <RichTextEditor 
-                    value={formData.description} 
-                    onChange={(val) => setFormData({ ...formData, description: val })} 
-                    placeholder="Descreva os detalhes e características do seu produto"
-                  />
+                  <div className="w-1/2 pr-2">
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Estoque *</label>
+                    <input 
+                      type="text" 
+                      name="stock" 
+                      className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white" 
+                      value={formData.stock} 
+                      onChange={handleInputChange}
+                      placeholder="0"
+                      maxLength={6}
+                      required 
+                    />
+                  </div>
                 </div>
               </div>
 
-              {/* Botões do Rodapé */}
+              <div className="mt-6">
+                <label className="block text-sm font-bold text-gray-700 mb-1">Descrição</label>
+                <RichTextEditor 
+                  value={formData.description} 
+                  onChange={(val) => setFormData({ ...formData, description: val })} 
+                  placeholder="Descreva os detalhes e características do seu produto"
+                />
+              </div>
+
               <div className="flex gap-3 pt-6 mt-6 border-t border-gray-100 justify-end">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-6 py-3 font-semibold border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors">
                   Cancelar
