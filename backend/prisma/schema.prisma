@@ -12,6 +12,18 @@ enum Role {
   ADMIN
 }
 
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+
 model User {
   id        Int      @id @default(autoincrement())
   name      String
@@ -37,6 +49,8 @@ model User {
   merchantConversations Conversation[] @relation("MerchantConversations")
   sentMessages          Message[]      @relation("SentMessages")
   reviews               StoreReview[]
+
+  refreshTokens RefreshToken[]
 }
 
 model Address {

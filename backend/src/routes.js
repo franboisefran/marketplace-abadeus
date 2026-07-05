@@ -20,6 +20,8 @@ const upload = require('./middlewares/uploadMiddleware');
 // PUBLIC ROUTES (No token required)
 router.post('/users', validate(registerSchema), AuthController.register);
 router.post('/login', validate(loginSchema), AuthController.login);
+router.post('/refresh-token', AuthController.refresh);
+router.post('/logout', AuthController.logout);
 router.get('/home', HomeController.index);
 router.get('/stores', HomeController.listStores);
 router.get('/products/:id', HomeController.getProductDetails);

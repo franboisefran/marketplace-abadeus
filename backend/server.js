@@ -6,7 +6,11 @@ const helmet = require('helmet');
 const routes = require('./src/routes');
 const path = require('path');
 
+const cookieParser = require('cookie-parser');
+
 const app = express();
+
+app.use(cookieParser());
 
 app.use(helmet({
   crossOriginResourcePolicy: false,
