@@ -1,13 +1,10 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { MessageSquare, Star, Store, X } from 'lucide-react';
+import { useContext, useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import ClientNavbar from '../components/ClientNavbar';
-import { Store, MessageSquare } from 'lucide-react';
 import { AuthContext } from '../contexts/AuthContext';
 import api from '../services/api';
-import { toast } from 'sonner';
-import { Store, Star, X, MessageSquare } from 'lucide-react';
-import api from '../services/api';
-import { toast } from 'sonner';
 import { getImageUrl } from '../utils/formatters';
 
 const categoryMap = {

@@ -98,12 +98,29 @@ const OrderController = {
             data: { stock: product.stock - item.quantity }
           });
 
-          total += product.price * item.quantity;
+          // Verificar se há uma proposta aceita para este produto e este cliente
+          const acceptedOfferMessage = await tx.message.findFirst({
+            where: {
+              type: { in: ['OFFER', 'COUNTER_OFFER'] },
+              offerStatus: 'ACCEPTED',
+              conversation: {
+                clientId: userId,
+                productId: product.id
+              }
+            },
+            orderBy: { createdAt: 'desc' }
+          });
+
+          const finalPrice = (acceptedOfferMessage && acceptedOfferMessage.offerAmount !== null)
+            ? acceptedOfferMessage.offerAmount
+            : (product.discountPrice || product.price);
+
+          total += finalPrice * item.quantity;
           
           orderItemsData.push({
             productId: product.id,
             quantity: item.quantity,
-            price: product.price
+            price: finalPrice
           });
         }
 
@@ -192,6 +209,79 @@ const OrderController = {
     }
   },
 
+  async getOrderDetails(req, res) {
+    try {
+      const userId = req.userId;
+      const { id } = req.params;
+
+      const order = await prisma.order.findFirst({
+        where: {
+          id: parseInt(id),
+          userId: userId
+        },
+        include: {
+          items: {
+            include: {
+              product: true
+            }
+          }
+        }
+      });
+
+      if (!order) {
+        return res.status(404).json({ error: 'Pedido não encontrado' });
+      }
+
+      return res.status(200).json(order);
+    } catch (error) {
+      console.error('Erro ao buscar detalhes do pedido:', error);
+      return res.status(500).json({ error: 'Erro interno ao buscar detalhes do pedido' });
+    }
+  },
+
+  async processPayment(req, res) {
+    try {
+      const userId = req.userId;
+      const { id } = req.params;
+      const { paymentMethod, paymentStatus } = req.body;
+
+      if (!['PIX', 'BOLETO', 'CREDIT_CARD'].includes(paymentMethod)) {
+        return res.status(400).json({ error: 'Método de pagamento inválido' });
+      }
+
+      if (!['SUCCESS', 'FAILED'].includes(paymentStatus)) {
+        return res.status(400).json({ error: 'Status de pagamento inválido' });
+      }
+
+      const order = await prisma.order.findFirst({
+        where: {
+          id: parseInt(id),
+          userId: userId
+        }
+      });
+
+      if (!order) {
+        return res.status(404).json({ error: 'Pedido não encontrado' });
+      }
+
+      const updatedOrder = await prisma.order.update({
+        where: { id: order.id },
+        data: {
+          status: paymentStatus === 'SUCCESS' ? 'PAID' : 'PENDING',
+          paymentMethod,
+          paymentStatus,
+        }
+      });
+
+      return res.status(200).json({
+        message: paymentStatus === 'SUCCESS' ? 'Pagamento processado com sucesso!' : 'Pagamento falhou',
+        order: updatedOrder
+      });
+    } catch (error) {
+      console.error('Erro ao processar pagamento:', error);
+      return res.status(500).json({ error: 'Erro interno ao processar pagamento' });
+    }
+  },
 };
 
 module.exports = OrderController;

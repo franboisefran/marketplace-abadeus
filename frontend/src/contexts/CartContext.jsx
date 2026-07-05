@@ -1,16 +1,26 @@
-import { createContext, useState, useEffect } from 'react';
+import { createContext, useState, useEffect, useContext } from 'react';
+import { AuthContext } from './AuthContext';
 
 export const CartContext = createContext({});
 
 export function CartProvider({ children }) {
+  const { user } = useContext(AuthContext);
   const [cartItems, setCartItems] = useState(() => {
     const savedCart = localStorage.getItem('@Marketplace:cart');
     return savedCart ? JSON.parse(savedCart) : [];
   });
+  const [wasLoggedIn, setWasLoggedIn] = useState(!!user);
 
   useEffect(() => {
     localStorage.setItem('@Marketplace:cart', JSON.stringify(cartItems));
   }, [cartItems]);
+
+  useEffect(() => {
+    if (wasLoggedIn && !user) {
+      setCartItems([]);
+    }
+    setWasLoggedIn(!!user);
+  }, [user, wasLoggedIn]);
 
   const addToCart = (product, quantity) => {
     setCartItems(prevItems => {

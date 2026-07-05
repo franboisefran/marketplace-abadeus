@@ -6,7 +6,7 @@ import ClientNavbar from '../components/ClientNavbar';
 import { AuthContext } from '../contexts/AuthContext';
 import { CartContext } from '../contexts/CartContext';
 import api from '../services/api';
-import { getImageUrl } from '../utils/formatters';
+import { getImageUrl, formatPrice } from '../utils/formatters';
 
 export default function ProductDetailsClient() {
   const { id } = useParams();
@@ -30,12 +30,13 @@ export default function ProductDetailsClient() {
       return;
     }
 
-    if (!offerValue || isNaN(parseFloat(offerValue.replace(',', '.')))) {
+    const cleanValue = offerValue.replace(/\./g, '').replace(',', '.');
+    if (!offerValue || isNaN(parseFloat(cleanValue))) {
       toast.error('Por favor, insira um valor válido para a oferta!');
       return;
     }
 
-    const value = parseFloat(offerValue.replace(',', '.'));
+    const value = parseFloat(cleanValue);
     if (value <= 0) {
       toast.error('O valor da oferta deve ser maior que zero!');
       return;
@@ -310,7 +311,7 @@ export default function ProductDetailsClient() {
                   <input
                     type="text"
                     value={offerValue}
-                    onChange={(e) => setOfferValue(e.target.value)}
+                    onChange={(e) => setOfferValue(formatPrice(e.target.value))}
                     placeholder="0,00"
                     required
                     className="w-full border border-gray-300 rounded-xl py-3 pl-10 pr-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-base font-bold bg-gray-50 focus:bg-white transition-all"

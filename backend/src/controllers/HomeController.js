@@ -73,15 +73,6 @@ class HomeController {
     try {
       const { id } = req.params;
 
-      // ---> ADICIONE ESTE BLOCO AQUI PARA CONTAR A VISITA MÁGICA <---
-      await prisma.store.update({
-        where: { id: parseInt(id, 10) },
-        data: { 
-          visits: { increment: 1 } 
-        }
-      });
-
-      // O resto do seu código que busca os dados da loja continua normal abaixo...
       const store = await prisma.store.findUnique({
         where: { id: parseInt(id, 10) },
         include: {
@@ -96,6 +87,15 @@ class HomeController {
       });
 
       if (!store) return res.status(404).json({ error: 'Loja não encontrada' });
+
+      // Incrementa a visita após confirmar que a loja existe
+      await prisma.store.update({
+        where: { id: parseInt(id, 10) },
+        data: { 
+          visits: { increment: 1 } 
+        }
+      });
+
       return res.status(200).json(store);
 
     } catch (error) {

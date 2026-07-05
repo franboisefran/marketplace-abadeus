@@ -24,6 +24,7 @@ import OrdersClient from './pages/OrdersClient';
 import ProfileClient from './pages/ProfileClient';
 import ChatClient from './pages/ChatClient';
 import ChatMerchant from './pages/ChatMerchant';
+import PaymentClient from './pages/PaymentClient';
 
 import { Toaster } from 'sonner';
 
@@ -123,6 +124,12 @@ function App() {
             <Route path="/checkout" element={
               <ProtectedRoute allowedRoles={['CLIENT']}>
                 <CheckoutClient />
+              </ProtectedRoute>
+            } />
+
+            <Route path="/payment/:orderId" element={
+              <ProtectedRoute allowedRoles={['CLIENT']}>
+                <PaymentClient />
               </ProtectedRoute>
             } />
 

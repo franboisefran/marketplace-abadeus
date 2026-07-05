@@ -1,17 +1,20 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import React, { useState, useEffect, useRef, useContext } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { CartContext } from '../contexts/CartContext';
 import api from '../services/api';
 import { toast } from 'sonner';
 import { 
   Send, Search, MessageSquare, Store, ShoppingBag, 
   User, Clock, AlertCircle, ArrowLeft, Tags, Check, X 
 } from 'lucide-react';
-
+import { formatPrice } from '../utils/formatters';
 export default function ChatContainer() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeParamId = searchParams.get('id');
+  const navigate = useNavigate();
+  const { addToCart } = useContext(CartContext);
 
   const [conversations, setConversations] = useState([]);
   const [activeConversation, setActiveConversation] = useState(null);
@@ -51,12 +54,13 @@ export default function ChatContainer() {
 
   const handleSendCounterOffer = async (e, originalMessageId) => {
     e.preventDefault();
-    if (!counterOfferValue || isNaN(parseFloat(counterOfferValue.replace(',', '.')))) {
+    const cleanValue = counterOfferValue.replace(/\./g, '').replace(',', '.');
+    if (!counterOfferValue || isNaN(parseFloat(cleanValue))) {
       toast.error('Por favor, insira um valor válido!');
       return;
     }
 
-    const value = parseFloat(counterOfferValue.replace(',', '.'));
+    const value = parseFloat(cleanValue);
     if (value <= 0) {
       toast.error('O valor deve ser maior que zero!');
       return;
@@ -134,6 +138,30 @@ export default function ChatContainer() {
             R$ {amountStr}
           </div>
 
+          {msg.offerStatus === 'ACCEPTED' && Number(user?.id) === Number(activeConversation?.clientId) && (
+            <button
+              onClick={() => {
+                console.log('Botão comprar clicado:', {
+                  product: activeConversation?.product,
+                  offerAmount: msg.offerAmount,
+                  user
+                });
+                if (activeConversation?.product) {
+                  const negotiatedPrice = Number(msg.offerAmount);
+                  addToCart({ ...activeConversation.product, price: negotiatedPrice }, 1);
+                  toast.success(`"${activeConversation.product.name}" adicionado ao carrinho por R$ ${amountStr}!`);
+                  navigate('/cart');
+                } else {
+                  toast.error('Produto não encontrado nesta conversa.');
+                }
+              }}
+              className="w-full mt-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer"
+            >
+              <ShoppingBag size={14} />
+              Comprar por R$ {amountStr}
+            </button>
+          )}
+
           {!isMine && msg.offerStatus === 'PENDING' && (
             <div className="space-y-2.5 pt-2 border-t border-gray-100 mt-2">
               <div className="flex gap-2">
@@ -176,7 +204,7 @@ export default function ChatContainer() {
                   <input
                     type="text"
                     value={counterOfferValue}
-                    onChange={(e) => setCounterOfferValue(e.target.value)}
+                    onChange={(e) => setCounterOfferValue(formatPrice(e.target.value))}
                     placeholder="0,00"
                     required
                     autoFocus

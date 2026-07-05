@@ -67,6 +67,8 @@ router.put('/users/address/:id', authMiddleware, roleMiddleware(['CLIENT']), Use
 router.delete('/users/address/:id', authMiddleware, roleMiddleware(['CLIENT']), UserController.deleteAddress);
 router.post('/orders', authMiddleware, roleMiddleware(['CLIENT']), OrderController.create);
 router.get('/orders/my-orders', authMiddleware, roleMiddleware(['CLIENT']), OrderController.listMyOrders);
+router.get('/orders/:id', authMiddleware, roleMiddleware(['CLIENT']), OrderController.getOrderDetails);
+router.post('/orders/:id/payment', authMiddleware, roleMiddleware(['CLIENT']), OrderController.processPayment);
 router.post('/stores/:id/reviews', authMiddleware, StoreController.addReview);
 
 // ADMIN EXCLUSIVE ROUTES

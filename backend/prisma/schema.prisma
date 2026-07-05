@@ -31,15 +31,12 @@ model User {
   products  Product[]
   orders    Order[]
   store     Store?
-<<<<<<< HEAD
 
   // Relações: Chat
   clientConversations   Conversation[] @relation("ClientConversations")
   merchantConversations Conversation[] @relation("MerchantConversations")
   sentMessages          Message[]      @relation("SentMessages")
-=======
-  reviews   StoreReview[]
->>>>>>> b5d4cffb6d54645e562db0b5de94dedc06b7e00d
+  reviews               StoreReview[]
 }
 
 model Address {
@@ -83,15 +80,17 @@ model Product {
 }
 
 model Order {
-  id        Int         @id @default(autoincrement())
-  userId    Int         // ID do cliente que comprou
-  user      User        @relation(fields: [userId], references: [id])
-  status    String      @default("PENDING") // PENDING, PAID, SHIPPED, CANCELED
-  address   String?
-  total     Float
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
-  items     OrderItem[]
+  id            Int         @id @default(autoincrement())
+  userId        Int         // ID do cliente que comprou
+  user          User        @relation(fields: [userId], references: [id])
+  status        String      @default("PENDING") // PENDING, PAID, SHIPPED, CANCELED
+  address       String?
+  total         Float
+  paymentMethod String?
+  paymentStatus String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  items         OrderItem[]
 }
 
 model OrderItem {
@@ -125,6 +124,8 @@ model Store {
 
   // Relações: Chat
   conversations Conversation[]
+  reviews       StoreReview[]
+  visits        Int              @default(0)
 }
 
 //Chat de conversas
@@ -216,8 +217,6 @@ model MessageAttachment {
   createdAt DateTime @default(now())
 
   @@index([messageId])
-  reviews   StoreReview[]
-  visits          Int           @default(0)
 }
 
 model StoreReview {

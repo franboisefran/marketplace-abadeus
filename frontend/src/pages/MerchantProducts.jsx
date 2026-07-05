@@ -157,7 +157,7 @@ const MerchantProducts = () => {
   };
 
   const openModalForNew = () => {
-    setFormData({ id: null, name: '', description: '', price: '', stock: '', existingImageUrl: '', allowsOffers: false });
+    setFormData({ id: null, name: '', description: '', price: '', stock: '', allowsOffers: false, discountPrice: '', existingImageUrl: '' });
     setImageFile(null);
     setPreviewImage('');
     setIsModalOpen(true);
@@ -169,6 +169,11 @@ const MerchantProducts = () => {
       formattedPrice = Number(product.price).toFixed(2).replace('.', ',').replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
     }
 
+    let formattedDiscountPrice = '';
+    if (product.discountPrice !== null && product.discountPrice !== undefined) {
+      formattedDiscountPrice = Number(product.discountPrice).toFixed(2).replace('.', ',').replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
+    }
+
     setFormData({
       id: product.id,
       name: product.name,
@@ -177,7 +182,7 @@ const MerchantProducts = () => {
       stock: product.stock !== null ? String(product.stock) : '',
       existingImageUrl: product.imageUrl || '',
       allowsOffers: product.allowsOffers || false,
-      discountPrice: product.discountPrice || '',
+      discountPrice: formattedDiscountPrice,
       existingImageUrl: product.imageUrl || ''
     });
     setImageFile(null);
@@ -207,11 +212,8 @@ const MerchantProducts = () => {
     submitData.append('existingImageUrl', formData.existingImageUrl);
     submitData.append('allowsOffers', formData.allowsOffers);
 
-    if (formData.discountPrice) {
-      submitData.append('discountPrice', formData.discountPrice);
-    } else {
-      submitData.append('discountPrice', ''); 
-    }
+    const apiDiscountPrice = formData.discountPrice ? formData.discountPrice.replace(/\./g, '').replace(',', '.') : '';
+    submitData.append('discountPrice', apiDiscountPrice);
     
     if (imageFile) {
       submitData.append('image', imageFile);
@@ -418,13 +420,11 @@ const MerchantProducts = () => {
                       <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">R$</span>
                         <input 
-                          type="number" 
-                          step="0.01"
-                          min="0"
+                          type="text" 
                           name="discountPrice"
                           value={formData.discountPrice || ''} 
-                          onChange={(e) => setFormData({ ...formData, discountPrice: e.target.value })} 
-                          placeholder="0.00" 
+                          onChange={handleInputChange} 
+                          placeholder="0,00" 
                           className="w-full border border-gray-300 rounded-xl py-3 pl-10 pr-4 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white font-medium" 
                         />
                       </div>
