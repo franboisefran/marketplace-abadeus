@@ -7,7 +7,6 @@ const AdminClients = () => {
   const [search, setSearch] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   
-  // Modal state
   const [selectedClient, setSelectedClient] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
@@ -75,10 +74,10 @@ const AdminClients = () => {
       {/* Cabeçalho */}
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Clientes</h1>
-        <p className="text-gray-500 mt-1">Gerencie os clientes cadastrados na plataforma.</p>
+        <p className="text-gray-500 mt-1">Gerencie os clientes cadastrados na plataforma</p>
       </div>
 
-      {/* Barra de pesquisa & Tabela */}
+      {/* Barra de pesquisa & tabela */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col">
         <div className="p-5 border-b border-gray-100">
           <div className="relative max-w-sm">
@@ -113,7 +112,7 @@ const AdminClients = () => {
                 {filteredClients.length === 0 ? (
                   <tr>
                     <td colSpan="5" className="px-6 py-8 text-center text-gray-500">
-                      {search ? 'Nenhum cliente encontrado.' : 'Nenhum cliente cadastrado ainda.'}
+                      {search ? 'Nenhum cliente encontrado' : 'Nenhum cliente cadastrado ainda'}
                     </td>
                   </tr>
                 ) : (
@@ -158,7 +157,7 @@ const AdminClients = () => {
         </div>
       </div>
 
-      {/* Modal de Detalhes do Cliente */}
+      {/* Modal de detalhes do cliente */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in duration-200">
@@ -219,7 +218,7 @@ const AdminClients = () => {
                   <div>
                     <h4 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3 flex items-center gap-2">
                       <MapPin size={16} className="text-gray-500" />
-                      Endereços de Entrega
+                      Endereços de entrega
                     </h4>
                     {selectedClient.addresses && selectedClient.addresses.length > 0 ? (
                       <div className="grid gap-3">
@@ -233,7 +232,7 @@ const AdminClients = () => {
                       </div>
                     ) : (
                       <div className="bg-white border border-gray-200 rounded-xl p-6 text-center text-sm text-gray-500">
-                        Nenhum endereço cadastrado.
+                        Nenhum endereço cadastrado
                       </div>
                     )}
                   </div>
@@ -242,7 +241,7 @@ const AdminClients = () => {
                   <div>
                     <h4 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3 flex items-center gap-2">
                       <Package size={16} className="text-gray-500" />
-                      Histórico de Pedidos
+                      Histórico de pedidos
                     </h4>
                     {selectedClient.orders && selectedClient.orders.length > 0 ? (
                       <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm bg-white">
@@ -278,7 +277,7 @@ const AdminClients = () => {
                     ) : (
                       <div className="bg-white border border-gray-200 rounded-xl p-8 text-center text-sm text-gray-500 flex flex-col items-center">
                         <Package className="text-gray-300 mb-2" size={32} />
-                        Este cliente ainda não fez nenhum pedido.
+                        Este cliente ainda não fez nenhum pedido
                       </div>
                     )}
                   </div>
