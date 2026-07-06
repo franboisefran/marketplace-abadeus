@@ -441,7 +441,7 @@ export default function ChatContainer() {
             <Search className="absolute inset-y-0 left-3 h-4 w-4 text-gray-400 my-auto" />
             <input
               type="text"
-              placeholder="Buscar conversas..."
+              placeholder="Buscar conversas"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-xl bg-white focus:ring-1 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
@@ -604,7 +604,7 @@ export default function ChatContainer() {
                 type="text"
                 value={newMessageText}
                 onChange={(e) => setNewMessageText(e.target.value)}
-                placeholder="Digite sua mensagem..."
+                placeholder="Digite sua mensagem"
                 className="flex-1 px-4 py-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
               />
               <button
