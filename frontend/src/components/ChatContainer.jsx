@@ -121,7 +121,7 @@ export default function ChatContainer() {
           <div className="flex items-center gap-2 mb-2 pb-2 border-b border-gray-100">
             <Tags className="text-orange-500" size={16} />
             <span className="font-bold text-gray-800">
-              {isCounter ? 'Contra-proposta' : 'Oferta de Preço'}
+              {isCounter ? 'Contra-proposta' : 'Oferta de preço'}
             </span>
             <span className={`ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusColor}`}>
               {statusText}
@@ -131,7 +131,7 @@ export default function ChatContainer() {
           <p className="text-gray-500 text-xs mb-3">
             {isMine 
               ? `Você propôs R$ ${amountStr} por esta peça.`
-              : `${msg.sender?.name || 'O outro usuário'} propôs R$ ${amountStr} por esta peça.`
+              : `${msg.sender?.name || 'O outro usuário'} propôs R$ ${amountStr} por esta peça`
             }
           </p>
 

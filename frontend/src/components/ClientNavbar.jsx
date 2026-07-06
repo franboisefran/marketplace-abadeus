@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CartContext } from '../contexts/CartContext';
 import { AuthContext } from '../contexts/AuthContext'; 
@@ -8,6 +8,7 @@ export default function ClientNavbar() {
   const { cartCount } = useContext(CartContext);
   const { user, logout } = useContext(AuthContext); 
   const navigate = useNavigate();
+  const [hasNotification, setHasNotification] = useState(false);
   
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -16,6 +17,35 @@ export default function ClientNavbar() {
     setIsDropdownOpen(false);
     navigate('/'); 
   };
+
+  useEffect(() => {
+    if (!user) return;
+
+    const token = localStorage.getItem('token'); 
+    if (!token) return;
+
+    const eventSource = new EventSource(`http://localhost:3000/api/chat/stream?token=${token}`);
+
+    eventSource.onopen = () => console.log("Conexão SSE estabelecida!");
+
+    eventSource.addEventListener('notification', (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'NEW_MESSAGE') {
+          setHasNotification(true);
+        }
+      } catch (e) {
+        console.error("Erro ao processar notificação:", e);
+      }
+    });
+
+    eventSource.onerror = (err) => {
+      console.error("Erro na conexão SSE:", err);
+      eventSource.close();
+    };
+
+    return () => eventSource.close();
+  }, [user]);
 
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-50">
@@ -59,6 +89,11 @@ export default function ClientNavbar() {
               {/* Ícone de Notificações/Chat */}
               <Link to="/chat" className="relative p-2 text-gray-600 hover:text-blue-600 transition">
                   <Bell size={24} />
+                  {hasNotification && (
+                      <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-red-500 rounded-full">
+                          !
+                      </span>
+                  )}
               </Link>
 
               {/* Ícone do carrinho */}

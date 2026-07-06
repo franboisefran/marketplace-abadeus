@@ -288,7 +288,7 @@ export default function ProductDetailsClient() {
             <div className="flex justify-between items-center mb-4 pb-2 border-b border-gray-100">
               <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                 <Tags className="text-orange-500" size={20} />
-                Enviar Oferta de Preço
+                Enviar oferta de preço
               </h3>
               <button 
                 onClick={() => setIsOfferModalOpen(false)}
@@ -300,7 +300,7 @@ export default function ProductDetailsClient() {
             
             <p className="text-xs text-gray-500 mb-4">
               Valor original do produto: <span className="font-bold text-gray-800">R$ {product.price.toFixed(2).replace('.', ',')}</span>. 
-              Sua oferta será enviada como uma mensagem no chat para negociação com o vendedor.
+              Sua oferta será enviada como uma mensagem no chat para negociação com o vendedor
             </p>
 
             <form onSubmit={handleSendOffer} className="space-y-4">
@@ -332,7 +332,7 @@ export default function ProductDetailsClient() {
                   disabled={sendingOffer}
                   className="px-5 py-2.5 text-xs font-bold bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-colors shadow-md disabled:opacity-75"
                 >
-                  {sendingOffer ? 'Enviando...' : 'Enviar Proposta'}
+                  {sendingOffer ? 'Enviando...' : 'Enviar proposta'}
                 </button>
               </div>
             </form>

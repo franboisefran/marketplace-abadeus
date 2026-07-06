@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ShoppingBag, Plus, Save, X, Edit, Trash2, Image as ImageIcon, Search, Bold, Italic, Underline as UnderlineIcon, List, ListOrdered } from 'lucide-react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
+import { ShoppingBag, Plus, Save, X, Edit, Trash2, Image as ImageIcon, Search, Bold, Italic, Underline as UnderlineIcon, List, ListOrdered, Check, ZoomIn } from 'lucide-react';
 import api from '../services/api';
 import { toast } from 'sonner';
 import { formatPrice, stripHtml } from '../utils/formatters';
+import Cropper from 'react-easy-crop';
 
 // --- IMPORTAÇÕES DO TIPTAP ---
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -71,6 +72,53 @@ const RichTextEditor = ({ value, onChange, placeholder }) => {
     </div>
   );
 };
+
+// ------------------------------------------------------
+
+// --- FUNÇÕES AUXILIARES DE IMAGEM (CROPPER) ---
+const createImage = (url) =>
+  new Promise((resolve, reject) => {
+    const image = new Image();
+    image.addEventListener('load', () => resolve(image));
+    image.addEventListener('error', (error) => reject(error));
+    image.setAttribute('crossOrigin', 'anonymous');
+    image.src = url;
+  });
+
+const getCroppedImg = async (imageSrc, pixelCrop) => {
+  const image = await createImage(imageSrc);
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  
+  if (!ctx) return null;
+
+  canvas.width = pixelCrop.width;
+  canvas.height = pixelCrop.height;
+  
+  ctx.drawImage(
+    image,
+    pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height,
+    0, 0, pixelCrop.width, pixelCrop.height
+  );
+
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const file = new File([blob], 'cropped_product_image.jpg', { type: 'image/jpeg' });
+      const previewUrl = URL.createObjectURL(blob);
+      resolve({ file, previewUrl });
+    }, 'image/jpeg');
+  });
+};
+
+const readFile = (file) => {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.addEventListener('load', () => resolve(reader.result), false);
+    reader.readAsDataURL(file);
+  });
+};
+
 // ------------------------------------------------------
 
 const MerchantProducts = () => {
@@ -85,6 +133,12 @@ const MerchantProducts = () => {
   const [previewImage, setPreviewImage] = useState('');
   const fileInputRef = useRef(null);
 
+  // Estados do Cropper
+  const [cropState, setCropState] = useState({ isOpen: false, imageSrc: null });
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+
   const [formData, setFormData] = useState({
     id: null,
     name: '',
@@ -93,8 +147,7 @@ const MerchantProducts = () => {
     stock: '',
     existingImageUrl: '',
     allowsOffers: false,
-    discountPrice: '',
-    existingImageUrl: ''
+    discountPrice: ''
   });
 
   // Limpeza de memória do previewImage
@@ -145,22 +198,41 @@ const MerchantProducts = () => {
     setFormData({ ...formData, [name]: value });
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
+  // Função adaptada para ler o arquivo e abrir o Cropper
+  const handleFileChange = async (e) => {
+    if (e.target.files && e.target.files.length > 0) {
+      const file = e.target.files[0];
+      const imageDataUrl = await readFile(file);
+      setCropState({ isOpen: true, imageSrc: imageDataUrl });
+      setCrop({ x: 0, y: 0 });
+      setZoom(1);
+    }
+    e.target.value = null; // Reseta o input para permitir selecionar a mesma imagem novamente
+  };
+
+  const onCropComplete = (croppedArea, croppedAreaPixels) => {
+    setCroppedAreaPixels(croppedAreaPixels);
+  };
+
+  const confirmCrop = async () => {
+    try {
+      const { file, previewUrl } = await getCroppedImg(cropState.imageSrc, croppedAreaPixels);
+      
       if (previewImage && previewImage.startsWith('blob:')) {
         URL.revokeObjectURL(previewImage);
       }
+      
       setImageFile(file);
-      setPreviewImage(URL.createObjectURL(file)); 
+      setPreviewImage(previewUrl);
+      setCropState({ isOpen: false, imageSrc: null });
+    } catch (e) {
+      toast.error("Erro ao cortar a imagem. Tente novamente!");
     }
   };
 
   const handlePriceChange = (e) => {
-
     const rawValue = e.target?.value || "";
     const stringValue = String(rawValue);
-
     let value = stringValue.replace(/\D/g, "");
 
     if (value === "") {
@@ -169,7 +241,6 @@ const MerchantProducts = () => {
     }
 
     const floatValue = parseFloat(value) / 100;
-
     const formattedValue = floatValue.toLocaleString("pt-BR", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
@@ -204,8 +275,7 @@ const MerchantProducts = () => {
       stock: product.stock !== null ? String(product.stock) : '',
       existingImageUrl: product.imageUrl || '',
       allowsOffers: product.allowsOffers || false,
-      discountPrice: formattedDiscountPrice,
-      existingImageUrl: product.imageUrl || ''
+      discountPrice: formattedDiscountPrice
     });
     setImageFile(null);
     setPreviewImage(product.imageUrl ? `http://localhost:3000${product.imageUrl}` : '');
@@ -215,7 +285,6 @@ const MerchantProducts = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // Validação corrigida para o Tiptap
     if (!stripHtml(formData.description)) {
       toast.error('Por favor, preencha a descrição do produto!');
       return;
@@ -236,8 +305,6 @@ const MerchantProducts = () => {
 
     const apiDiscountPrice = formData.discountPrice ? formData.discountPrice.replace(/\./g, '').replace(',', '.') : '';
     submitData.append('discountPrice', apiDiscountPrice);
-
-    const numericPrice = parseFloat(formData.price.replace(/\./g, "").replace(",", "."));
     
     if (imageFile) {
       submitData.append('image', imageFile);
@@ -520,6 +587,59 @@ const MerchantProducts = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL DO CROPPER */}
+      {cropState.isOpen && (
+        <div className="fixed inset-0 z-[100] bg-gray-900/90 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+          <div className="bg-white rounded-3xl overflow-hidden w-full max-w-2xl shadow-2xl flex flex-col h-[80vh] max-h-[700px] animate-in zoom-in duration-200">
+            
+            <div className="flex justify-between items-center p-5 border-b border-gray-100">
+              <h3 className="font-extrabold text-xl text-gray-900">Ajustar foto do produto</h3>
+              <button type="button" onClick={() => setCropState({ isOpen: false, imageSrc: null })} className="p-2 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600 transition-colors">
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="relative flex-1 bg-gray-100">
+              <Cropper
+                image={cropState.imageSrc}
+                crop={crop}
+                zoom={zoom}
+                aspect={1}
+                onCropChange={setCrop}
+                onCropComplete={onCropComplete}
+                onZoomChange={setZoom}
+              />
+            </div>
+
+            <div className="p-6 bg-white space-y-6">
+              <div className="flex items-center gap-4">
+                <ZoomIn className="text-gray-400" size={24} />
+                <input
+                  type="range"
+                  value={zoom}
+                  min={1}
+                  max={3}
+                  step={0.1}
+                  aria-label="Zoom"
+                  onChange={(e) => setZoom(e.target.value)}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                />
+              </div>
+              <div className="flex justify-end gap-3 pt-2">
+                <button type="button" onClick={() => setCropState({ isOpen: false, imageSrc: null })} className="px-6 py-3 font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">
+                  Cancelar
+                </button>
+                <button type="button" onClick={confirmCrop} className="px-8 py-3 font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md flex items-center gap-2 transition-all">
+                  <Check size={20} />
+                  Aplicar recorte
+                </button>
+              </div>
+            </div>
+
           </div>
         </div>
       )}
