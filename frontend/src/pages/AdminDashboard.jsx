@@ -2,6 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { Users, Store, ShoppingBag, Package } from 'lucide-react';
 import api from '../services/api';
 
+const categoryMap = {
+  'FOOD_BEVERAGE': 'Alimentos e Bebidas',
+  'CRAFTS_CERAMICS': 'Artes e Artesanato',
+  'BEAUTY_PERSONAL_CARE': 'Beleza e Cuidados Pessoais',
+  'HOME_DECOR': 'Casa e Decoração',
+  'DESIGN_DIGITAL_ARTS': 'Design e Artes Digitais',
+  'BOOKS_STATIONERY': 'Livros e Papelaria',
+  'FASHION_APPAREL': 'Moda e Vestuário',
+  'HEALTH_WELLNESS': 'Saúde e Bem-estar',
+  'GENERAL_SERVICES': 'Serviços Gerais',
+  'TECH_ELECTRONICS': 'Tecnologia e Eletrônicos',
+  'OTHER': 'Outros'
+};
+
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
   const [recentStores, setRecentStores] = useState([]);
@@ -93,7 +107,9 @@ const AdminDashboard = () => {
                 recentStores.map((store) => (
                   <tr key={store.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-3.5 text-sm font-medium text-gray-900">{store.name}</td>
-                    <td className="px-5 py-3.5 text-sm text-gray-500">{store.category}</td>
+                    <td className="px-5 py-3.5 text-sm text-gray-500">
+                      {categoryMap[store.category] || store.category}
+                    </td>
                     <td className="px-5 py-3.5 text-sm text-gray-500">{store.merchant?.name || '-'}</td>
                     <td className="px-5 py-3.5 text-sm text-gray-500">
                       {new Date(store.createdAt).toLocaleDateString('pt-BR')}

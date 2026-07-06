@@ -2,7 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { Search, Store, X, User, MapPin, Phone, AtSign, Clock, ShoppingBag, Package } from 'lucide-react';
 import api from '../services/api';
 import { toast } from 'sonner';
-import { getImageUrl } from '../utils/formatters';
+import { getImageUrl, formatPhoneNumber } from '../utils/formatters';
+
+const categoryMap = {
+  'FOOD_BEVERAGE': 'Alimentos e Bebidas',
+  'CRAFTS_CERAMICS': 'Artes e Artesanato',
+  'BEAUTY_PERSONAL_CARE': 'Beleza e Cuidados Pessoais',
+  'HOME_DECOR': 'Casa e Decoração',
+  'DESIGN_DIGITAL_ARTS': 'Design e Artes Digitais',
+  'BOOKS_STATIONERY': 'Livros e Papelaria',
+  'FASHION_APPAREL': 'Moda e Vestuário',
+  'HEALTH_WELLNESS': 'Saúde e Bem-estar',
+  'GENERAL_SERVICES': 'Serviços Gerais',
+  'TECH_ELECTRONICS': 'Tecnologia e Eletrônicos',
+  'OTHER': 'Outros'
+};
 
 const AdminStores = () => {
   const [stores, setStores] = useState([]);
@@ -64,7 +78,7 @@ const AdminStores = () => {
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
-              placeholder="Buscar por nome, categoria ou lojista..."
+              placeholder="Buscar por nome, categoria ou lojista"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-shadow"
@@ -116,7 +130,7 @@ const AdminStores = () => {
                       </td>
                       <td className="px-6 py-4">
                         <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-600 border border-gray-200">
-                          {store.category}
+                          {categoryMap[store.category] || store.category}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-gray-600 font-medium">
@@ -125,7 +139,9 @@ const AdminStores = () => {
                           {store.merchant?.name || '-'}
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-gray-500">{store.phone || '-'}</td>
+                      <td className="px-6 py-4 text-gray-500">
+                        {store.phone ? formatPhoneNumber(store.phone) : '-'}
+                      </td>
                       <td className="px-6 py-4 text-gray-500">
                         {new Date(store.createdAt).toLocaleDateString('pt-BR')}
                       </td>
@@ -163,14 +179,18 @@ const AdminStores = () => {
                         </div>
                         <div>
                           <h4 className="text-xl font-bold text-gray-900">{selectedStore.name}</h4>
-                          <span className="inline-block mt-1 px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-gray-100 text-gray-600 border border-gray-200 uppercase tracking-widest">{selectedStore.category}</span>
+                          <span className="inline-block mt-1 px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-gray-100 text-gray-600 border border-gray-200 uppercase tracking-widest">
+                            {categoryMap[selectedStore.category] || selectedStore.category}
+                          </span>
                         </div>
                       </div>
                       <div className="space-y-3 text-sm text-gray-600">
                         {selectedStore.description && (
                           <div className="text-gray-500 italic mb-3 prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: selectedStore.description }} />
                         )}
-                        <div className="flex items-center gap-2"><Phone size={16} /> <strong>Telefone:</strong> {selectedStore.phone || 'N/A'}</div>
+                        <div className="flex items-center gap-2">
+                          <Phone size={16} /> <strong>Telefone:</strong> {selectedStore.phone ? formatPhoneNumber(selectedStore.phone) : 'N/A'}
+                        </div>
                         <div className="flex items-center gap-2"><AtSign size={16} /> <strong>socialMedia:</strong> {selectedStore.socialMedia || 'N/A'}</div>
                       </div>
                     </div>
