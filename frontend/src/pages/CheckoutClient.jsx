@@ -194,7 +194,7 @@ export default function CheckoutClient() {
               )}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-6">
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Rua *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Rua<span className="text-red-500 ml-1">*</span></label>
                   <input 
                     type="text" 
                     name="street" 
@@ -207,7 +207,7 @@ export default function CheckoutClient() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Número *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Número<span className="text-red-500 ml-1">*</span></label>
                   <input 
                     type="text" 
                     name="number" 
@@ -223,7 +223,7 @@ export default function CheckoutClient() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Bairro *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Bairro<span className="text-red-500 ml-1">*</span></label>
                   <input 
                     type="text" 
                     name="neighborhood" 
@@ -236,7 +236,7 @@ export default function CheckoutClient() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Cidade *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Cidade<span className="text-red-500 ml-1">*</span></label>
                   <input 
                     type="text" 
                     name="city" 
@@ -252,7 +252,7 @@ export default function CheckoutClient() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Estado (UF) *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Estado (UF)<span className="text-red-500 ml-1">*</span></label>
                   <input 
                     type="text" 
                     name="uf" 
@@ -264,7 +264,7 @@ export default function CheckoutClient() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">CEP *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">CEP<span className="text-red-500 ml-1">*</span></label>
                   <input 
                     type="text" 
                     name="cep" 

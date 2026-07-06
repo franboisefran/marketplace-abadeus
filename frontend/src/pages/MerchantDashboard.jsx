@@ -26,9 +26,12 @@ const MerchantDashboard = () => {
   }, []);
 
   const fetchDashboardData = async () => {
+
     try {
       setIsLoading(true);
       const response = await api.get('/merchant/dashboard');
+
+      console.log("RESPOSTA DA API:", response.data);
       
       setDashboardData(prev => ({
         ...prev,
@@ -172,19 +175,30 @@ const MerchantDashboard = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 text-sm">
-                  {dashboardData.orders.map((order) => (
-                    <tr key={order.id} className="hover:bg-gray-50/70 transition-colors">
-                      <td className="p-4 pl-6 font-bold text-gray-900">{order.id}</td>
-                      <td className="p-4 text-gray-600">{order.customerName || 'Cliente Anônimo'}</td>
-                      <td className="p-4 text-gray-500">{order.createdAt}</td>
-                      <td className="p-4 text-center">
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${getStatusStyle(order.status)}`}>
-                          {getStatusText(order.status)}
-                        </span>
-                      </td>
-                      <td className="p-4 text-right font-medium pr-6">{order.totalAmount || order.total}</td>
-                    </tr>
-                  ))}
+                  {dashboardData.orders.map((order) => {
+
+                    const customerName = order.user?.name || order.customer?.name || order.customerName || 'Cliente Anônimo';
+                    
+                    const orderTotal = Number(order.totalAmount || order.total || 0);
+
+                    return (
+                      <tr key={order.id} className="hover:bg-gray-50/70 transition-colors">
+                        <td className="p-4 pl-6 font-bold text-gray-900">#{order.id}</td>
+                        <td className="p-4 text-gray-600">{customerName}</td>
+                        <td className="p-4 text-gray-500">
+                          {order.createdAt ? new Date(order.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '--/--'}
+                        </td>
+                        <td className="p-4 text-center">
+                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${getStatusStyle(order.status)}`}>
+                            {getStatusText(order.status)}
+                          </span>
+                        </td>
+                        <td className="p-4 text-right font-medium pr-6 text-gray-900">
+                          {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(orderTotal)}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

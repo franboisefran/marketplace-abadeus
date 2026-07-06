@@ -46,13 +46,11 @@ const MerchantController = {
       });
 
       const recentOrders = recentOrdersRaw.map(order => ({
-        id: `#${order.id}`,
-        customerName: order.customerName || 'Cliente',
-        totalAmount: `R$ ${Number(order.totalAmount || 0).toFixed(2).replace('.', ',')}`,
+        id: order.id,
+        customerName: order.user?.name || 'Cliente', 
+        totalAmount: Number(order.total || order.totalAmount || 0),
         status: order.status,
-        createdAt: new Intl.DateTimeFormat('pt-BR', { 
-          day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' 
-        }).format(order.createdAt)
+        createdAt: order.createdAt
       }));
 
       // 3. Cards de estoque/pendentes
@@ -163,7 +161,7 @@ const MerchantController = {
       
       orders.forEach(order => {
         const dayName = days[new Date(order.createdAt).getDay()];
-        salesMap[dayName] = (salesMap[dayName] || 0) + Number(order.totalAmount);
+        salesMap[dayName] = (salesMap[dayName] || 0) + Number(order.total || 0);
       });
 
       const formattedData = days.map(day => ({

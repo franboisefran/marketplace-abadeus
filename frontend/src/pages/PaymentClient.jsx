@@ -212,7 +212,7 @@ export default function PaymentClient() {
                   }`}
                 >
                   <QrCode size={20} />
-                  Pix (Instantâneo)
+                  Pix (instantâneo)
                 </button>
                 <button
                   onClick={() => { setPaymentMethod('boleto'); setPaymentSuccess(null); }}
@@ -223,7 +223,7 @@ export default function PaymentClient() {
                   }`}
                 >
                   <Barcode size={20} />
-                  Boleto Bancário
+                  Boleto bancário
                 </button>
                 <button
                   onClick={() => { setPaymentMethod('card'); setPaymentSuccess(null); }}
@@ -321,7 +321,7 @@ export default function PaymentClient() {
                           </>
                         ) : (
                           <>
-                            <ShieldCheck size={18} /> Confirmar Pagamento Simulado
+                            <ShieldCheck size={18} /> Confirmar pagamento simulado
                           </>
                         )}
                       </button>
@@ -333,7 +333,7 @@ export default function PaymentClient() {
                 {paymentMethod === 'boleto' && (
                   <div className="flex flex-col items-center">
                     <p className="text-gray-600 text-center mb-8 max-w-md">
-                      O boleto bancário será gerado abaixo. Você pode efetuar o pagamento dele em qualquer banco ou casa lotérica
+                      O boleto bancário será gerado abaixo<br></br>Você pode efetuar o pagamento dele em qualquer banco ou casa lotérica
                     </p>
 
                     {/* Barcode visual design */}
@@ -397,7 +397,7 @@ export default function PaymentClient() {
                         onClick={() => toast.info('PDF do boleto simulado baixado!')}
                         className="px-5 py-2.5 border border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 text-sm"
                       >
-                        <Download size={16} /> Baixar Boleto PDF
+                        <Download size={16} /> baixar boleto PDF
                       </button>
                     </div>
 
@@ -408,7 +408,7 @@ export default function PaymentClient() {
                         disabled={isProcessing}
                         className="px-6 py-3 border border-red-200 text-red-600 font-semibold rounded-xl hover:bg-red-50 transition-colors disabled:opacity-50"
                       >
-                        Simular falha no Boleto
+                        Simular falha no boleto
                       </button>
                       <button
                         onClick={() => executePayment(true)}
@@ -421,7 +421,7 @@ export default function PaymentClient() {
                           </>
                         ) : (
                           <>
-                            <ShieldCheck size={18} /> Confirmar pagamento do Boleto
+                            <ShieldCheck size={18} /> Confirmar pagamento do boleto
                           </>
                         )}
                       </button>
@@ -488,7 +488,7 @@ export default function PaymentClient() {
                       <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-1.5 flex items-center gap-1.5">
                           <CardIcon size={16} className="text-gray-400" />
-                          Número do Cartão *
+                          Número do cartão *
                         </label>
                         <input
                           type="text"
@@ -511,7 +511,7 @@ export default function PaymentClient() {
                           name="name"
                           value={cardData.name}
                           onChange={handleCardInputChange}
-                          placeholder="EX: JOÃO S SILVA"
+                          placeholder="Ex: Zé da Silva"
                           required
                           className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                         />

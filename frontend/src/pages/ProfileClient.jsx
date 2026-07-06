@@ -29,6 +29,28 @@ export default function ProfileClient() {
     title: '', street: '', number: '', neighborhood: '', city: '', state: '', zipCode: '', isDefault: false
   });
 
+  const getStatusText = (status) => {
+    switch (status) {
+      case 'PENDING': return 'Pendente';
+      case 'PAID': return 'Pago';
+      case 'SHIPPED': return 'Enviado';
+      case 'DELIVERED': return 'Entregue';
+      case 'CANCELED': return 'Cancelado';
+      default: return status || 'Processando';
+    }
+  };
+
+  const getStatusStyle = (status) => {
+    switch (status) {
+      case 'PENDING': return 'bg-yellow-100 text-yellow-800';
+      case 'PAID': return 'bg-green-100 text-green-800';
+      case 'SHIPPED': return 'bg-blue-100 text-blue-800';
+      case 'DELIVERED': return 'bg-emerald-100 text-emerald-800';
+      case 'CANCELED': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
   useEffect(() => {
     return () => {
       if (avatarPreview) URL.revokeObjectURL(avatarPreview);
@@ -53,7 +75,7 @@ export default function ProfileClient() {
         setOrders(ordersRes.data || []);
       } catch (error) {
         console.error('Erro ao carregar dados:', error);
-        toast.error('Erro ao carregar as informações do seu perfil.');
+        toast.error('Erro ao carregar as informações do seu perfil. Tente novamente mais tarde!');
       } finally {
         setLoadingPage(false);
       }
@@ -225,7 +247,7 @@ export default function ProfileClient() {
               <form onSubmit={handleProfileSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Nome</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Nome<span className="text-red-500 ml-1">*</span></label>
                     <input type="text" disabled={!isEditing} maxLength="60" value={profileData.name} onChange={(e) => setProfileData({...profileData, name: e.target.value})} className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50" required />
                   </div>
                   <div>
@@ -290,121 +312,142 @@ export default function ProfileClient() {
               {/* Formulário endereço */}
               {showAddressForm && (
                 <form onSubmit={handleAddressSubmit} className="space-y-6 bg-gray-50 p-6 rounded-xl border border-gray-200 mt-4">
-                  
-                  {/* Linha 1: Título */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Título (ex: Casa, Trabalho)</label>
+  
+                {/* Linha 1: Título */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Título (ex: Casa, Trabalho)<span className="text-red-500 ml-1">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    maxLength="30"
+                    value={newAddress.title} 
+                    onChange={e => setNewAddress({...newAddress, title: e.target.value})} 
+                    className="w-full border border-gray-300 bg-white rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 transition" 
+                    required 
+                    aria-required="true"
+                  />
+                </div>
+
+                {/* Linha 2: rua e número */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                  <div className="sm:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Rua/Logradouro<span className="text-red-500 ml-1">*</span>
+                    </label>
                     <input 
                       type="text" 
-                      maxLength="30"
-                      value={newAddress.title} 
-                      onChange={e => setNewAddress({...newAddress, title: e.target.value})} 
+                      maxLength="100"
+                      value={newAddress.street} 
+                      onChange={e => setNewAddress({...newAddress, street: e.target.value})} 
                       className="w-full border border-gray-300 bg-white rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 transition" 
                       required 
+                      aria-required="true"
                     />
                   </div>
-
-                  {/* Linha 2: rua e número */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                    <div className="sm:col-span-2">
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Rua/Logradouro</label>
-                      <input 
-                        type="text" 
-                        maxLength="100"
-                        value={newAddress.street} 
-                        onChange={e => setNewAddress({...newAddress, street: e.target.value})} 
-                        className="w-full border border-gray-300 bg-white rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 transition" 
-                        required 
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Número</label>
-                      <input 
-                        type="text" 
-                        maxLength="10"
-                        value={newAddress.number} 
-                        onChange={e => setNewAddress({...newAddress, number: e.target.value.replace(/\D/g, '')})} 
-                        className="w-full border border-gray-300 bg-white rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 transition" 
-                        required 
-                      />
-                    </div>
-                  </div>
-
-                  {/* Linha 3: bairro e cidade */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Bairro</label>
-                      <input 
-                        type="text" 
-                        maxLength="50"
-                        value={newAddress.neighborhood} 
-                        onChange={e => setNewAddress({...newAddress, neighborhood: e.target.value})} 
-                        className="w-full border border-gray-300 bg-white rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 transition" 
-                        required 
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Cidade</label>
-                      <input 
-                        type="text" 
-                        maxLength="50"
-                        value={newAddress.city} 
-                        onChange={e => setNewAddress({...newAddress, city: e.target.value.replace(/[0-9]/g, '')})} 
-                        className="w-full border border-gray-300 bg-white rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 transition" 
-                        required 
-                      />
-                    </div>
-                  </div>
-
-                  {/* Linha 4: estado e CEP */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Estado (UF)</label>
-                      <input 
-                        type="text" 
-                        value={newAddress.state} 
-                        onChange={e => setNewAddress({...newAddress, state: formatUF(e.target.value)})} 
-                        placeholder="Ex: SP"
-                        className="w-full border border-gray-300 bg-white rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 transition" 
-                        required 
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">CEP</label>
-                      <input 
-                        type="text" 
-                        value={newAddress.zipCode} 
-                        onChange={e => setNewAddress({...newAddress, zipCode: formatCEP(e.target.value)})} 
-                        placeholder="00000-000"
-                        className="w-full border border-gray-300 bg-white rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 transition" 
-                        required 
-                      />
-                    </div>
-                  </div>
-
-                  {/* Linha 5: checkbox isolado */}
-                  <div className="pt-2">
-                    <label className="inline-flex items-center gap-3 cursor-pointer">
-                      <input 
-                        type="checkbox" 
-                        checked={newAddress.isDefault} 
-                        onChange={e => setNewAddress({...newAddress, isDefault: e.target.checked})} 
-                        className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500" 
-                      />
-                      <span className="text-sm font-semibold text-gray-700">Definir como endereço padrão</span>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Número<span className="text-red-500 ml-1">*</span>
                     </label>
+                    <input 
+                      type="text" 
+                      maxLength="10"
+                      value={newAddress.number} 
+                      onChange={e => setNewAddress({...newAddress, number: e.target.value.replace(/\D/g, '')})} 
+                      className="w-full border border-gray-300 bg-white rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 transition" 
+                      required 
+                      aria-required="true"
+                    />
                   </div>
+                </div>
 
-                  {/* Botões */}
-                  <div className="flex gap-4 pt-4 border-t border-gray-200 mt-2">
-                    <button type="submit" disabled={loading} className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition disabled:bg-gray-400">
-                      {editingAddressId ? 'Atualizar endereço' : 'Salvar endereço'}
-                    </button>
-                    <button type="button" onClick={cancelAddressEdit} className="border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 font-semibold py-2.5 px-6 rounded-xl transition">
-                      Cancelar
-                    </button>
+                {/* Linha 3: bairro e cidade */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Bairro<span className="text-red-500 ml-1">*</span>
+                    </label>
+                    <input 
+                      type="text" 
+                      maxLength="50"
+                      value={newAddress.neighborhood} 
+                      onChange={e => setNewAddress({...newAddress, neighborhood: e.target.value})} 
+                      className="w-full border border-gray-300 bg-white rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 transition" 
+                      required 
+                      aria-required="true"
+                    />
                   </div>
-                </form>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Cidade<span className="text-red-500 ml-1">*</span>
+                    </label>
+                    <input 
+                      type="text" 
+                      maxLength="50"
+                      value={newAddress.city} 
+                      onChange={e => setNewAddress({...newAddress, city: e.target.value.replace(/[0-9]/g, '')})} 
+                      className="w-full border border-gray-300 bg-white rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 transition" 
+                      required 
+                      aria-required="true"
+                    />
+                  </div>
+                </div>
+
+                {/* Linha 4: estado e CEP */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Estado (UF)<span className="text-red-500 ml-1">*</span>
+                    </label>
+                    <input 
+                      type="text" 
+                      value={newAddress.state} 
+                      onChange={e => setNewAddress({...newAddress, state: formatUF(e.target.value)})} 
+                      placeholder="Ex: SP"
+                      className="w-full border border-gray-300 bg-white rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 transition" 
+                      required 
+                      aria-required="true"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      CEP<span className="text-red-500 ml-1">*</span>
+                    </label>
+                    <input 
+                      type="text" 
+                      value={newAddress.zipCode} 
+                      onChange={e => setNewAddress({...newAddress, zipCode: formatCEP(e.target.value)})} 
+                      placeholder="00000-000"
+                      className="w-full border border-gray-300 bg-white rounded-xl px-4 py-2.5 text-gray-900 focus:ring-2 focus:ring-blue-500 transition" 
+                      required 
+                      aria-required="true"
+                    />
+                  </div>
+                </div>
+
+                {/* Linha 5: checkbox isolado */}
+                <div className="pt-2">
+                  <label className="inline-flex items-center gap-3 cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={newAddress.isDefault} 
+                      onChange={e => setNewAddress({...newAddress, isDefault: e.target.checked})} 
+                      className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500" 
+                    />
+                    <span className="text-sm font-semibold text-gray-700">Definir como endereço padrão</span>
+                  </label>
+                </div>
+
+                {/* Botões */}
+                <div className="flex gap-4 pt-4 border-t border-gray-200 mt-2">
+                  <button type="submit" disabled={loading} className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition disabled:bg-gray-400">
+                    {editingAddressId ? 'Atualizar endereço' : 'Salvar endereço'}
+                  </button>
+                  <button type="button" onClick={cancelAddressEdit} className="border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 font-semibold py-2.5 px-6 rounded-xl transition">
+                    Cancelar
+                  </button>
+                </div>
+              </form>
               )}
 
               </div>
@@ -423,7 +466,9 @@ export default function ProfileClient() {
                       <div className="space-y-1">
                         <div className="flex items-center gap-3">
                           <span className="font-bold text-gray-900">Pedido #{order.id}</span>
-                          <span className="inline-block bg-green-100 text-green-800 text-xs px-2.5 py-0.5 rounded-full font-semibold">{order.status || 'Processando'}</span>
+                          <span className={`inline-block text-xs px-2.5 py-0.5 rounded-full font-semibold ${getStatusStyle(order.status)}`}>
+                            {getStatusText(order.status)}
+                          </span>
                         </div>
                         <p className="text-xs text-gray-500">Realizado em {new Date(order.createdAt).toLocaleDateString('pt-BR')}</p>
                         {order.items && order.items.length > 0 && (

@@ -18,7 +18,7 @@ class HomeController {
       // 2. Busca 4 lojas em destaque
       const featuredStores = await prisma.store.findMany({
         take: 4,
-        orderBy: { createdAt: 'desc' }
+        orderBy: { visits: 'desc' }
       });
 
       return res.json({ products: latestProducts, stores: featuredStores });
