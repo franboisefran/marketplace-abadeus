@@ -14,7 +14,7 @@ const categoryMap = {
   'DESIGN_DIGITAL_ARTS': 'Design e Artes Digitais',
   'BOOKS_STATIONERY': 'Livros e Papelaria',
   'FASHION_APPAREL': 'Moda e Vestuário',
-  'HEALTH_WELLNESS': 'Saúde e Bem-estar',
+  'AUTO_PARTS': 'Automóveis e Peças',
   'GENERAL_SERVICES': 'Serviços Gerais',
   'TECH_ELECTRONICS': 'Tecnologia e Eletrônicos',
   'OTHER': 'Outros'

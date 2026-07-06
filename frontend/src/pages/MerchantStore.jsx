@@ -362,7 +362,7 @@ const MerchantStore = () => {
                   <option value="DESIGN_DIGITAL_ARTS">Design e Artes Digitais</option>
                   <option value="BOOKS_STATIONERY">Livros e Papelaria</option>
                   <option value="FASHION_APPAREL">Moda e Vestuário</option>
-                  <option value="HEALTH_WELLNESS">Saúde e Bem-estar</option>
+                  <option value="AUTO_PARTS">Automóveis e Peças</option>
                   <option value="GENERAL_SERVICES">Serviços Gerais</option>
                   <option value="TECH_ELECTRONICS">Tecnologia e Eletrônicos</option>
                   <option value="OTHER">Outros</option>

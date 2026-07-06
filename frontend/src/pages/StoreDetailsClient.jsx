@@ -15,7 +15,7 @@ const categoryMap = {
   'DESIGN_DIGITAL_ARTS': 'Design e Artes Digitais',
   'BOOKS_STATIONERY': 'Livros e Papelaria',
   'FASHION_APPAREL': 'Moda e Vestuário',
-  'HEALTH_WELLNESS': 'Saúde e Bem-estar',
+  'AUTO_PARTS': 'Automóveis e Peças',
   'GENERAL_SERVICES': 'Serviços Gerais',
   'TECH_ELECTRONICS': 'Tecnologia e Eletrônicos',
   'OTHER': 'Outros'
@@ -236,16 +236,16 @@ export default function StoreDetailsClient() {
                               {Math.round(((product.price - product.discountPrice) / product.price) * 100)}% OFF
                             </span>
                             <span className="text-xs text-gray-400 line-through font-medium">
-                              R$ {Number(product.price).toFixed(2).replace('.', ',')}
+                              {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(product.price))}
                             </span>
                           </div>
                           <span className="text-lg font-extrabold text-green-600">
-                            R$ {Number(product.discountPrice).toFixed(2).replace('.', ',')}
+                            {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(product.discountPrice))}
                           </span>
                         </div>
                       ) : (
                         <span className="text-lg font-bold text-gray-900">
-                          R$ {Number(product.price).toFixed(2).replace('.', ',')}
+                          {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(product.price))}
                         </span>
                       )}
                     </div>
