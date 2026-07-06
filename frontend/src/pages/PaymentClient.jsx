@@ -168,7 +168,7 @@ export default function PaymentClient() {
               </span>
             </div>
             <div className="flex justify-between border-t border-gray-200 pt-2 mt-2">
-              <span className="text-sm font-bold text-gray-800">Total Pago:</span>
+              <span className="text-sm font-bold text-gray-800">Total pago:</span>
               <span className="text-base font-extrabold text-green-600">
                 R$ {order.total.toFixed(2).replace('.', ',')}
               </span>
