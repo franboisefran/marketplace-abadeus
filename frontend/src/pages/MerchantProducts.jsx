@@ -156,6 +156,28 @@ const MerchantProducts = () => {
     }
   };
 
+  const handlePriceChange = (e) => {
+
+    const rawValue = e.target?.value || "";
+    const stringValue = String(rawValue);
+
+    let value = stringValue.replace(/\D/g, "");
+
+    if (value === "") {
+      setFormData({ ...formData, [e.target.name]: "" });
+      return;
+    }
+
+    const floatValue = parseFloat(value) / 100;
+
+    const formattedValue = floatValue.toLocaleString("pt-BR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+    setFormData({ ...formData, [e.target.name]: formattedValue });
+  };
+
   const openModalForNew = () => {
     setFormData({ id: null, name: '', description: '', price: '', stock: '', allowsOffers: false, discountPrice: '', existingImageUrl: '' });
     setImageFile(null);
@@ -214,6 +236,8 @@ const MerchantProducts = () => {
 
     const apiDiscountPrice = formData.discountPrice ? formData.discountPrice.replace(/\./g, '').replace(',', '.') : '';
     submitData.append('discountPrice', apiDiscountPrice);
+
+    const numericPrice = parseFloat(formData.price.replace(/\./g, "").replace(",", "."));
     
     if (imageFile) {
       submitData.append('image', imageFile);
@@ -351,9 +375,9 @@ const MerchantProducts = () => {
       {/* MODAL DE CADASTRO/EDIÇÃO */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-8 relative animate-in fade-in zoom-in duration-200">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-8 relative animate-in fade-in zoom-in duration-200">
             <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
-              <h3 className="text-2xl font-extrabold text-gray-900">{formData.id ? 'Editar' : 'Novo'} Produto</h3>
+              <h3 className="text-2xl font-extrabold text-gray-900">{formData.id ? 'Editar' : 'Novo'} produto</h3>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-700 hover:bg-gray-100 p-2 rounded-full transition-colors">
                 <X size={24} />
               </button>
@@ -361,8 +385,7 @@ const MerchantProducts = () => {
             
             <form onSubmit={handleSubmit}>
               <div className="flex flex-col md:flex-row gap-6">
-                
-                {/* Coluna 1: Imagem (Esquerda) */}
+                {/* Coluna 1: Imagem */}
                 <div className="w-full md:w-5/12">
                   <label className="block text-sm font-bold text-gray-700 mb-1">Foto da peça</label>
                   <div 
@@ -381,11 +404,10 @@ const MerchantProducts = () => {
                   </div>
                 </div>
 
-                {/* Coluna 2: Informações principais (Direita) */}
+                {/* Coluna 2: Informações */}
                 <div className="w-full md:w-7/12 space-y-4">
-                  
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Nome da peça *</label>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Nome da peça<span className="text-red-500 ml-1">*</span></label>
                     <input 
                       name="name" 
                       className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white" 
@@ -398,15 +420,15 @@ const MerchantProducts = () => {
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-bold text-gray-700 mb-1">Preço *</label>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Preço<span className="text-red-500 ml-1">*</span></label>
                       <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">R$</span>
                         <input 
                           type="text" 
-                          name="price" 
-                          className="w-full border border-gray-300 rounded-xl py-3 pl-10 pr-4 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white font-medium" 
-                          value={formData.price} 
-                          onChange={handleInputChange} 
+                          name="price"
+                          className="w-full border border-gray-300 rounded-xl py-3 pl-12 pr-4 focus:ring-2 focus:ring-blue-500 outline-none" 
+                          value={formData.price || ""} 
+                          onChange={handlePriceChange}
                           placeholder="0,00"
                           required 
                         />
@@ -414,24 +436,41 @@ const MerchantProducts = () => {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-bold text-gray-700 mb-1 truncate" title="Preço promocional">
-                        Preço promocional
-                      </label>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Preço promocional</label>
                       <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">R$</span>
                         <input 
                           type="text" 
                           name="discountPrice"
-                          value={formData.discountPrice || ''} 
-                          onChange={handleInputChange} 
+                          value={formData.discountPrice || ""}
+                          onChange={handlePriceChange}
                           placeholder="0,00" 
                           className="w-full border border-gray-300 rounded-xl py-3 pl-10 pr-4 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white font-medium" 
                         />
                       </div>
-                      <p className="text-[11px] text-gray-500 mt-1 leading-tight">Em branco = sem oferta</p>
                     </div>
                   </div>
 
+                  {/* ESTOQUE */}
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Estoque<span className="text-red-500 ml-1">*</span></label>
+                    <input 
+                      type="number" 
+                      name="stock"
+                      min="1"
+                      max="1000"
+                      step="1"
+                      className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white" 
+                      value={formData.stock} 
+                      onChange={handleInputChange}
+                      required 
+                    />
+                    <p className="text-[11px] text-gray-500 mt-1 leading-tight">
+                      Limite máximo: 1000 unidades
+                    </p>
+                  </div>
+
+                  {/* CHECKBOX */}
                   <div className="flex items-center gap-2 pt-2">
                     <input 
                       type="checkbox" 
@@ -445,25 +484,11 @@ const MerchantProducts = () => {
                       Permitir ofertas de preço neste produto
                     </label>
                   </div>
-
-                  <div className="w-1/2 pr-2">
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Estoque *</label>
-                    <input 
-                      type="text" 
-                      name="stock" 
-                      className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white" 
-                      value={formData.stock} 
-                      onChange={handleInputChange}
-                      placeholder="0"
-                      maxLength={6}
-                      required 
-                    />
-                  </div>
                 </div>
               </div>
 
               <div className="mt-6">
-                <label className="block text-sm font-bold text-gray-700 mb-1">Descrição</label>
+                <label className="block text-sm font-bold text-gray-700 mb-1">Descrição<span className="text-red-500 ml-1">*</span></label>
                 <RichTextEditor 
                   value={formData.description} 
                   onChange={(val) => setFormData({ ...formData, description: val })} 
