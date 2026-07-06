@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authService } from '../services/api';
-import { Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import { toast } from 'sonner';
 
 function Register() {
   const [name, setName] = useState('');
@@ -11,19 +12,15 @@ function Register() {
   const [role, setRole] = useState('CLIENT'); 
   
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(''); 
-  const [success, setSuccess] = useState(''); 
   const [isLoading, setIsLoading] = useState(false); 
 
   const navigate = useNavigate();
 
   const handleRegister = async (event) => {
     event.preventDefault();
-    setError(''); 
-    setSuccess('');
 
     if (password !== confirmPassword) {
-      setError('As senhas não coincidem. Digite novamente!');
+      toast.warning('As senhas não coincidem. Digite novamente!');
       return; 
     }
 
@@ -32,12 +29,12 @@ function Register() {
     try {
       await authService.register(name, email, password, role);
       
-      setSuccess('Conta criada! Redirecionando...');
+      toast.success('Conta criada! Redirecionando para o login...');
       setTimeout(() => navigate('/login'), 2000);
       
     } catch (axiosError) {
       const errorMessage = axiosError.response?.data?.error || "Erro ao conectar com o servidor";
-      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false); 
     }
@@ -48,17 +45,12 @@ function Register() {
       <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
         
         <div className="text-center mb-8">
-          <h2 className="text-3xl font-extrabold text-gray-900">
-            Criar uma conta
-          </h2>
-          <p className="mt-2 text-sm text-gray-600">
-            Junte-se ao nosso marketplace hoje mesmo
-          </p>
+          <h2 className="text-3xl font-extrabold text-gray-900">Criar uma conta</h2>
+          <p className="mt-2 text-sm text-gray-600">Junte-se ao nosso marketplace hoje mesmo</p>
         </div>
 
         <form onSubmit={handleRegister} noValidate className="space-y-5">
           
-          {/* Tipo de conta */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Tipo de conta<span className="text-red-500 ml-1">*</span>
@@ -74,7 +66,6 @@ function Register() {
             </select>
           </div>
 
-          {/* Nome */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               {role === 'MERCHANT' ? 'Nome da empresa' : 'Nome completo'}
@@ -90,7 +81,6 @@ function Register() {
             />
           </div>
 
-          {/* E-mail */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               E-mail<span className="text-red-500 ml-1">*</span>
@@ -105,7 +95,6 @@ function Register() {
             />
           </div>
 
-          {/* Senha */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Senha<span className="text-red-500 ml-1">*</span>
@@ -129,7 +118,6 @@ function Register() {
             </div>
           </div>
 
-          {/* Confirmar senha */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Confirme a senha<span className="text-red-500 ml-1">*</span>
@@ -153,22 +141,6 @@ function Register() {
             </div>
           </div>
 
-          {/* Alertas */}
-          {error && (
-            <div className="mt-4 p-4 bg-red-50 text-red-700 rounded-lg flex items-center gap-2 text-sm border border-red-100">
-              <AlertCircle size={18} className="flex-shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {success && (
-            <div className="mt-4 p-4 bg-green-50 text-green-700 rounded-lg flex items-center gap-2 text-sm border border-green-100">
-              <CheckCircle size={18} className="flex-shrink-0" />
-              <span>{success}</span>
-            </div>
-          )}
-          
-          {/* Botão Submit */}
           <button 
             type="submit" 
             disabled={isLoading}
@@ -186,7 +158,6 @@ function Register() {
           </button>
         </form>
         
-        {/* Link para Login */}
         <p className="mt-8 text-center text-sm text-gray-600">
           Já tem uma conta? <Link to="/login" className="font-bold text-blue-600 hover:underline">Faça Login</Link>
         </p>

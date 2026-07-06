@@ -8,7 +8,8 @@ import {
   Send, Search, MessageSquare, Store, ShoppingBag, 
   User, Clock, AlertCircle, ArrowLeft, Tags, Check, X 
 } from 'lucide-react';
-import { formatPrice } from '../utils/formatters';
+import { formatPrice, getImageUrl } from '../utils/formatters';
+
 export default function ChatContainer() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -45,10 +46,10 @@ export default function ChatContainer() {
 
       // Insere a mensagem de sistema no histórico local
       setMessages(prev => [...prev, res.data.systemMessage]);
-      toast.success(action === 'ACCEPT' ? 'Proposta aceita!' : 'Proposta recusada.');
+      toast.success(action === 'ACCEPT' ? 'Proposta aceita!' : 'Proposta recusada');
     } catch (err) {
       console.error('Erro ao processar ação de oferta:', err);
-      toast.error('Erro ao responder à proposta.');
+      toast.error('Erro ao responder à proposta. Tente novamente!');
     }
   };
 
@@ -56,13 +57,13 @@ export default function ChatContainer() {
     e.preventDefault();
     const cleanValue = counterOfferValue.replace(/\./g, '').replace(',', '.');
     if (!counterOfferValue || isNaN(parseFloat(cleanValue))) {
-      toast.error('Por favor, insira um valor válido!');
+      toast.warning('Por favor, insira um valor válido!');
       return;
     }
 
     const value = parseFloat(cleanValue);
     if (value <= 0) {
-      toast.error('O valor deve ser maior que zero!');
+      toast.warning('O valor deve ser maior que zero!');
       return;
     }
 
@@ -88,7 +89,7 @@ export default function ChatContainer() {
       toast.success('Contra-proposta enviada com sucesso!');
     } catch (err) {
       console.error('Erro ao enviar contra-proposta:', err);
-      toast.error('Erro ao enviar contra-proposta.');
+      toast.error('Erro ao enviar contra-proposta. Tente novamente!');
     }
   };
 
@@ -141,18 +142,13 @@ export default function ChatContainer() {
           {msg.offerStatus === 'ACCEPTED' && Number(user?.id) === Number(activeConversation?.clientId) && (
             <button
               onClick={() => {
-                console.log('Botão comprar clicado:', {
-                  product: activeConversation?.product,
-                  offerAmount: msg.offerAmount,
-                  user
-                });
                 if (activeConversation?.product) {
                   const negotiatedPrice = Number(msg.offerAmount);
                   addToCart({ ...activeConversation.product, price: negotiatedPrice }, 1);
                   toast.success(`"${activeConversation.product.name}" adicionado ao carrinho por R$ ${amountStr}!`);
                   navigate('/cart');
                 } else {
-                  toast.error('Produto não encontrado nesta conversa.');
+                  toast.error('Produto não encontrado nesta conversa');
                 }
               }}
               className="w-full mt-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer"
@@ -258,7 +254,7 @@ export default function ChatContainer() {
         }
       } catch (err) {
         console.error('Erro ao buscar conversas:', err);
-        toast.error('Erro ao carregar conversas.');
+        toast.error('Erro ao carregar conversas. Tente novamente mais tarde!');
       } finally {
         setLoadingConversations(false);
       }
@@ -278,7 +274,7 @@ export default function ChatContainer() {
         setMessages(res.data);
       } catch (err) {
         console.error('Erro ao buscar mensagens:', err);
-        toast.error('Erro ao carregar mensagens.');
+        toast.error('Erro ao carregar mensagens. Tente novamente mais tarde!');
       } finally {
         setLoadingMessages(false);
       }
@@ -292,7 +288,7 @@ export default function ChatContainer() {
     const token = localStorage.getItem('token') || sessionStorage.getItem('token');
     if (!token) return;
 
-    const eventSource = new EventSource(`http://localhost:3000/api/chat/stream?token=${token}`);
+    const eventSource = new EventSource(`${import.meta.env.VITE_API_URL || 'http://localhost:3000/api'}/chat/stream?token=${token}`);
 
     // Recebe mensagens em tempo real
     eventSource.addEventListener('message', (event) => {
@@ -355,7 +351,7 @@ export default function ChatContainer() {
     });
 
     eventSource.onerror = (err) => {
-      console.warn('Conexão SSE perdida. Tentando reconectar...', err);
+      console.warn('Conexão SSE pendente de reconexão...', err);
     };
 
     return () => {
@@ -409,13 +405,13 @@ export default function ChatContainer() {
     if (user.role === 'CLIENT') {
       return {
         name: conv.store?.name || conv.merchant?.name || 'Lojista',
-        avatar: conv.store?.logoUrl || conv.merchant?.avatarUrl,
+        avatar: getImageUrl(conv.store?.logoUrl || conv.merchant?.avatarUrl),
         isStore: true
       };
     } else {
       return {
         name: conv.client?.name || 'Cliente',
-        avatar: conv.client?.avatarUrl,
+        avatar: getImageUrl(conv.client?.avatarUrl),
         isStore: false
       };
     }
@@ -477,7 +473,7 @@ export default function ChatContainer() {
                 >
                   <div className="w-10 h-10 rounded-xl bg-gray-100 flex-shrink-0 flex items-center justify-center overflow-hidden border border-gray-200">
                     {partner.avatar ? (
-                      <img src={`http://localhost:3000${partner.avatar}`} alt="Avatar" className="w-full h-full object-cover" />
+                      <img src={partner.avatar} alt="Avatar" className="w-full h-full object-cover" />
                     ) : partner.isStore ? (
                       <Store size={18} className="text-gray-500" />
                     ) : (
@@ -528,7 +524,7 @@ export default function ChatContainer() {
               
               <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center overflow-hidden border border-gray-200">
                 {getChatPartner(activeConversation).avatar ? (
-                  <img src={`http://localhost:3000${getChatPartner(activeConversation).avatar}`} alt="Avatar" className="w-full h-full object-cover" />
+                  <img src={getChatPartner(activeConversation).avatar} alt="Avatar" className="w-full h-full object-cover" />
                 ) : getChatPartner(activeConversation).isStore ? (
                   <Store size={18} className="text-gray-500" />
                 ) : (
@@ -565,7 +561,16 @@ export default function ChatContainer() {
                 messages.map(msg => {
                   const isMine = msg.senderId === user.id;
 
-                  if (msg.type === 'OFFER' || msg.type === 'COUNTER_OFFER') {
+                  if (msg.type === 'OFFER' || msg.type === 'COUNTER_OFFER' || msg.type === 'SYSTEM') {
+                    if(msg.type === 'SYSTEM') {
+                      return (
+                         <div key={msg.id} className="w-full flex justify-center my-2">
+                           <span className="bg-gray-100 text-gray-500 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest border border-gray-200">
+                             {msg.text.replace('[SISTEMA] ', '')}
+                           </span>
+                         </div>
+                      )
+                    }
                     return renderOfferCard(msg, isMine);
                   }
 

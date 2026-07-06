@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import logoMarca from '../assets/logo-abadeus.png';
-import { Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import { toast } from 'sonner';
 
 function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState(''); 
   const [isLoading, setIsLoading] = useState(false); 
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
@@ -17,7 +17,6 @@ function Login() {
 
   const handleLogin = async (event) => {
     event.preventDefault();
-    setError('');
     setIsLoading(true);
     
     try {
@@ -27,30 +26,24 @@ function Login() {
         throw new Error("Dados de permissão não recebidos pelo sistema");
       }
       
+      toast.success('Bem-vindo de volta!');
+
       if (userData.role === 'ADMIN') {
         navigate('/admin/dashboard');
       } else if (userData.role === 'MERCHANT') {
         navigate('/merchant/dashboard');
-      } else if (userData.role === 'CLIENT') {
-        navigate('/'); 
       } else {
         navigate('/'); 
       }
       
     } catch (err) {
-      // 1. Tenta pegar a mensagem do Backend
       const apiError = err.response?.data?.error || err.response?.data?.erro;
-      
-      // 2. Tenta pegar mensagens de erro internas do próprio React (ex: userData vazio)
       const internalError = err.message && !err.response ? err.message : null;
-      
-      // 3. Fallback apenas para queda de servidor
       const fallbackError = err.message === "Network Error" 
         ? "Servidor offline ou erro de conexão" 
         : "E-mail ou senha incorretos";
       
-      // Mostra o erro real na tela, dando prioridade para o erro interno caso ele exista
-      setError(apiError || internalError || fallbackError);
+      toast.error(apiError || internalError || fallbackError);
     } finally {
       setIsLoading(false);
     }
@@ -65,12 +58,8 @@ function Login() {
         </div>
 
         <div className="text-center mb-8">
-          <h2 className="text-3xl font-extrabold text-gray-900">
-            Faça login
-          </h2>
-          <p className="mt-2 text-sm text-gray-600">
-            Acesse sua conta no Marketplace
-          </p>
+          <h2 className="text-3xl font-extrabold text-gray-900">Faça login</h2>
+          <p className="mt-2 text-sm text-gray-600">Acesse sua conta no Marketplace</p>
         </div>
 
         <form onSubmit={handleLogin} noValidate className="space-y-5">
@@ -123,13 +112,6 @@ function Login() {
               Lembre de mim
             </label>
           </div>
-
-          {error && (
-            <div className="mt-4 p-4 bg-red-50 text-red-700 rounded-lg flex items-center gap-2 text-sm border border-red-100">
-              <AlertCircle size={18} className="flex-shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
 
           <button 
             type="submit" 

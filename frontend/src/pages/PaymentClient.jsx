@@ -51,7 +51,7 @@ export default function PaymentClient() {
         }
       } catch (error) {
         console.error('Erro ao carregar pedido:', error);
-        toast.error('Não foi possível carregar as informações do pedido.');
+        toast.error('Não foi possível carregar as informações do pedido. Tente novamente mais tarde!');
       } finally {
         setLoading(false);
       }
@@ -113,11 +113,11 @@ export default function PaymentClient() {
         toast.success('Pagamento confirmado com sucesso!');
       } else {
         setPaymentSuccess(false);
-        toast.error('O pagamento falhou na simulação.');
+        toast.error('O pagamento falhou na simulação. Tente novamente!');
       }
     } catch (error) {
       console.error('Erro ao atualizar pagamento:', error);
-      toast.error(error.response?.data?.error || 'Erro ao processar pagamento.');
+      toast.error(error.response?.data?.error || 'Erro ao processar pagamento. Tente novamente!');
     } finally {
       setIsProcessing(false);
     }
@@ -151,20 +151,20 @@ export default function PaymentClient() {
           <div className="h-20 w-20 bg-green-50 rounded-full flex items-center justify-center mb-6">
             <CheckCircle className="text-green-500 h-12 w-12" />
           </div>
-          <h2 className="text-2xl font-extrabold text-gray-900 mb-2">Pagamento Confirmado!</h2>
+          <h2 className="text-2xl font-extrabold text-gray-900 mb-2">Pagamento confirmado!</h2>
           <p className="text-gray-500 mb-6">
-            Obrigado! Seu pagamento para o pedido <strong className="text-gray-800">#{orderId}</strong> foi processado com sucesso.
+            Obrigado! Seu pagamento para o pedido <strong className="text-gray-800">#{orderId}</strong> foi processado com sucesso!
           </p>
 
           <div className="w-full bg-gray-50 rounded-2xl p-5 mb-6 text-left border border-gray-100">
             <div className="flex justify-between mb-2">
-              <span className="text-sm text-gray-500">Número do Pedido:</span>
+              <span className="text-sm text-gray-500">Número do pedido:</span>
               <span className="text-sm font-semibold text-gray-800">#{orderId}</span>
             </div>
             <div className="flex justify-between mb-2">
               <span className="text-sm text-gray-500">Método de pagamento:</span>
               <span className="text-sm font-semibold text-gray-800">
-                {order.paymentMethod || (paymentMethod === 'pix' ? 'Pix' : paymentMethod === 'boleto' ? 'Boleto Bancário' : 'Cartão de Crédito')}
+                {order.paymentMethod || (paymentMethod === 'pix' ? 'Pix' : paymentMethod === 'boleto' ? 'Boleto bancário' : 'Cartão de crédito')}
               </span>
             </div>
             <div className="flex justify-between border-t border-gray-200 pt-2 mt-2">
@@ -179,7 +179,7 @@ export default function PaymentClient() {
             onClick={() => navigate('/orders')}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition-colors flex justify-center items-center gap-2"
           >
-            Acompanhar Meus Pedidos <ArrowRight size={18} />
+            Acompanhar meus pedidos <ArrowRight size={18} />
           </button>
         </div>
       </div>
@@ -192,7 +192,7 @@ export default function PaymentClient() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="mb-8">
-          <h1 className="text-3xl font-extrabold text-gray-900">Pagamento do Pedido</h1>
+          <h1 className="text-3xl font-extrabold text-gray-900">Pagamento do pedido</h1>
           <p className="text-gray-500 mt-1">Pedido #{orderId} • Selecione a forma de pagamento abaixo para concluir</p>
         </div>
 
@@ -234,7 +234,7 @@ export default function PaymentClient() {
                   }`}
                 >
                   <CardIcon size={20} />
-                  Cartão de Crédito
+                  Cartão de crédito
                 </button>
               </div>
 
@@ -245,7 +245,7 @@ export default function PaymentClient() {
                 {paymentMethod === 'pix' && (
                   <div className="flex flex-col items-center">
                     <p className="text-gray-600 text-center mb-6 max-w-md">
-                      Escaneie o QR Code abaixo com o aplicativo do seu banco ou use a opção Copia e Cola para pagar instantaneamente.
+                      Escaneie o QR Code abaixo com o aplicativo do seu banco ou use a opção Copia e Cola para pagar instantaneamente
                     </p>
 
                     {/* Mock QR Code Drawing */}
@@ -308,7 +308,7 @@ export default function PaymentClient() {
                         disabled={isProcessing}
                         className="px-6 py-3 border border-red-200 text-red-600 font-semibold rounded-xl hover:bg-red-50 transition-colors disabled:opacity-50"
                       >
-                        Simular Falha de Pagamento
+                        Simular falha de pagamento
                       </button>
                       <button
                         onClick={() => executePayment(true)}
@@ -333,7 +333,7 @@ export default function PaymentClient() {
                 {paymentMethod === 'boleto' && (
                   <div className="flex flex-col items-center">
                     <p className="text-gray-600 text-center mb-8 max-w-md">
-                      O boleto bancário será gerado abaixo. Você pode efetuar o pagamento dele em qualquer banco ou casa lotérica.
+                      O boleto bancário será gerado abaixo. Você pode efetuar o pagamento dele em qualquer banco ou casa lotérica
                     </p>
 
                     {/* Barcode visual design */}
@@ -408,7 +408,7 @@ export default function PaymentClient() {
                         disabled={isProcessing}
                         className="px-6 py-3 border border-red-200 text-red-600 font-semibold rounded-xl hover:bg-red-50 transition-colors disabled:opacity-50"
                       >
-                        Simular Falha no Boleto
+                        Simular falha no Boleto
                       </button>
                       <button
                         onClick={() => executePayment(true)}
@@ -421,7 +421,7 @@ export default function PaymentClient() {
                           </>
                         ) : (
                           <>
-                            <ShieldCheck size={18} /> Confirmar Pagamento do Boleto
+                            <ShieldCheck size={18} /> Confirmar pagamento do Boleto
                           </>
                         )}
                       </button>
@@ -504,7 +504,7 @@ export default function PaymentClient() {
                       <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-1.5 flex items-center gap-1.5">
                           <User size={16} className="text-gray-400" />
-                          Nome Impresso no Cartão *
+                          Nome impresso no cartão *
                         </label>
                         <input
                           type="text"
@@ -554,8 +554,8 @@ export default function PaymentClient() {
                       <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex gap-3 text-amber-800 text-xs mt-6">
                         <AlertCircle className="shrink-0 h-5 w-5 text-amber-600" />
                         <div>
-                          <strong className="font-semibold block mb-0.5">Ambiente de Testes / Simulação</strong>
-                          Os dados do cartão acima não serão validados em gateways reais. Digite qualquer dado fictício para testar.
+                          <strong className="font-semibold block mb-0.5">Ambiente de testes/simulação</strong>
+                          Os dados do cartão acima não serão validados em gateways reais. Digite qualquer dado fictício para testar
                         </div>
                       </div>
 
@@ -566,7 +566,7 @@ export default function PaymentClient() {
                           disabled={isProcessing}
                           className="px-6 py-3 border border-red-200 text-red-600 font-semibold rounded-xl hover:bg-red-50 transition-colors disabled:opacity-50"
                         >
-                          Simular Recusa de Cartão
+                          Simular recusa de cartão
                         </button>
                         <button
                           type="submit"
@@ -595,7 +595,7 @@ export default function PaymentClient() {
           {/* Sticky Order Info Sidebar */}
           <div className="w-full lg:w-1/3">
             <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sticky top-24">
-              <h3 className="font-bold text-gray-900 mb-4 pb-3 border-b border-gray-100">Resumo do Pedido</h3>
+              <h3 className="font-bold text-gray-900 mb-4 pb-3 border-b border-gray-100">Resumo do pedido</h3>
               
               <div className="max-h-60 overflow-y-auto mb-4 pr-1 scrollbar-thin">
                 {order.items?.map(item => (
@@ -621,13 +621,13 @@ export default function PaymentClient() {
 
               {order.address && (
                 <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 mb-4 text-xs text-left">
-                  <p className="font-bold text-gray-500 uppercase tracking-wider mb-1">Endereço de Entrega</p>
+                  <p className="font-bold text-gray-500 uppercase tracking-wider mb-1">Endereço de entrega</p>
                   <p className="text-gray-700 leading-relaxed break-words">{order.address}</p>
                 </div>
               )}
 
               <div className="border-t border-gray-100 pt-4 flex justify-between items-center">
-                <span className="font-bold text-gray-900">Total a Pagar</span>
+                <span className="font-bold text-gray-900">Total a pagar</span>
                 <span className="text-xl font-extrabold text-blue-600">
                   R$ {order.total.toFixed(2).replace('.', ',')}
                 </span>

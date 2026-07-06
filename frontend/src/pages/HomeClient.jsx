@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ShoppingBag, Sparkles } from 'lucide-react';
 import ClientNavbar from '../components/ClientNavbar';
+import Footer from '../components/Footer';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { getImageUrl } from '../utils/formatters';
@@ -293,6 +294,7 @@ export default function HomeClient() {
         </section>
 
       </div>
+      <Footer />
     </div>
   );
 }
