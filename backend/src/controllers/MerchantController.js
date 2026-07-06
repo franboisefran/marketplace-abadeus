@@ -97,7 +97,7 @@ const MerchantController = {
       timelineData.sort((a, b) => new Date(b.date) - new Date(a.date));
       const recentActivities = timelineData.slice(0, 5);
 
-      // 5. GRÁFICO DE VENDAS (Últimos 7 dias)
+      // 5. GRÁFICO DE VENDAS (últimos 7 dias)
       const salesChart = [];
       const sevenDaysAgo = new Date();
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);

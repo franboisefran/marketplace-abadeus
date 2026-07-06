@@ -71,7 +71,7 @@ const AuthController = {
       });
     } catch (error) {
       console.error('Erro no login:', error);
-      return res.status(500).json({ error: 'Erro interno ao fazer login' });
+      return res.status(500).json({ error: 'Erro interno ao fazer login. Tente novamente mais tarde!' });
     }
   }
 };

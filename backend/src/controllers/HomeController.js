@@ -1,4 +1,4 @@
-const { prisma } = require('../lib/prisma'); // Verifique se o caminho para o seu arquivo prisma está correto
+const { prisma } = require('../lib/prisma');
 
 class HomeController {
   async index(req, res) {
@@ -34,7 +34,7 @@ class HomeController {
         orderBy: { createdAt: 'desc' },
         include: {
           merchant: {
-            select: { name: true } // Traz o nome do lojista junto, por segurança
+            select: { name: true }
           }
         }
       });
@@ -53,7 +53,7 @@ class HomeController {
         where: { id: Number(id) },
         include: {
           merchant: {
-            include: { store: true } // Trazemos a loja para mostrar quem vende
+            include: { store: true }
           }
         }
       });
@@ -73,7 +73,6 @@ class HomeController {
     try {
       const { id } = req.params;
 
-      // ---> ADICIONE ESTE BLOCO AQUI PARA CONTAR A VISITA MÁGICA <---
       await prisma.store.update({
         where: { id: parseInt(id, 10) },
         data: { 
@@ -81,7 +80,6 @@ class HomeController {
         }
       });
 
-      // O resto do seu código que busca os dados da loja continua normal abaixo...
       const store = await prisma.store.findUnique({
         where: { id: parseInt(id, 10) },
         include: {
@@ -100,7 +98,7 @@ class HomeController {
 
     } catch (error) {
       console.error('Erro ao buscar detalhes da loja:', error);
-      return res.status(500).json({ error: 'Erro interno ao carregar dados da loja' });
+      return res.status(500).json({ error: 'Erro interno ao carregar dados da loja. Tente novamente mais tarde!' });
     }
   }
 }

@@ -134,7 +134,6 @@ const AdminController = {
         return res.status(404).json({ error: 'Loja nao encontrada' });
       }
 
-      // Buscar produtos do lojista desta loja
       const products = await prisma.product.findMany({
         where: { merchantId: store.merchantId },
         orderBy: { createdAt: 'desc' },
@@ -148,7 +147,6 @@ const AdminController = {
         }
       });
 
-      // Buscar pedidos que contem produtos deste lojista
       const orders = await prisma.order.findMany({
         where: {
           items: {
