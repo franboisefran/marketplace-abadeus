@@ -8,6 +8,28 @@ export default function OrdersClient() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const getStatusText = (status) => {
+    switch (status) {
+      case 'PENDING': return 'Pendente';
+      case 'PAID': return 'Pago';
+      case 'SHIPPED': return 'Enviado';
+      case 'DELIVERED': return 'Entregue';
+      case 'CANCELED': return 'Cancelado';
+      default: return status || 'Processando';
+    }
+  };
+
+  const getStatusStyle = (status) => {
+    switch (status) {
+      case 'PENDING': return 'bg-yellow-100 text-yellow-800';
+      case 'PAID': return 'bg-green-100 text-green-800';
+      case 'SHIPPED': return 'bg-blue-100 text-blue-800';
+      case 'DELIVERED': return 'bg-emerald-100 text-emerald-800';
+      case 'CANCELED': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
   useEffect(() => {
     const fetchOrders = async () => {
       try {
@@ -54,15 +76,8 @@ export default function OrdersClient() {
                   </div>
                   
                   <div className="flex items-center gap-4">
-                    <span className={`px-4 py-1.5 rounded-full text-sm font-bold ${
-                      order.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800' :
-                      order.status === 'SHIPPED' ? 'bg-blue-100 text-blue-800' :
-                      order.status === 'DELIVERED' ? 'bg-green-100 text-green-800' :
-                      'bg-gray-100 text-gray-800'
-                    }`}>
-                      {order.status === 'PENDING' ? 'Pendente' : 
-                       order.status === 'SHIPPED' ? 'Enviado' : 
-                       order.status === 'DELIVERED' ? 'Entregue' : order.status}
+                    <span className={`px-4 py-1.5 rounded-full text-sm font-bold ${getStatusStyle(order.status)}`}>
+                      {getStatusText(order.status)}
                     </span>
                     <div className="text-right">
                       <p className="text-sm text-gray-500">Total</p>
