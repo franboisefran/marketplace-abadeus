@@ -12,6 +12,8 @@ const ProductController = {
 
       const imageUrl = req.file ? `/uploads/${req.file.filename}` : null;
 
+      const allowsOffers = req.body.allowsOffers === 'true' || req.body.allowsOffers === true;
+
       const product = await prisma.product.create({
         data: {
           name,
@@ -21,8 +23,9 @@ const ProductController = {
           status: status || 'ACTIVE',
           discountPrice: discountPrice ? parseFloat(discountPrice) : null,
           imageUrl,
-          merchantId
-        }
+          merchantId,
+          allowsOffers,
+        },
       });
 
       return res.status(201).json(product);
@@ -37,7 +40,7 @@ const ProductController = {
       const merchantId = req.userId;
       const products = await prisma.product.findMany({
         where: { merchantId },
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: 'desc' },
       });
       return res.status(200).json({ products });
     } catch (error) {
@@ -49,17 +52,19 @@ const ProductController = {
   async update(req, res) {
     try {
       const { id } = req.params;
-      
+
       const { name, description, price, stock, status, discountPrice, existingImageUrl } = req.body;
       const merchantId = req.userId;
 
       const product = await prisma.product.findFirst({
-        where: { id: parseInt(id), merchantId }
+        where: { id: parseInt(id), merchantId },
       });
 
       if (!product) return res.status(404).json({ error: 'Produto não encontrado. Tente novamente mais tarde!' });
 
       const imageUrl = req.file ? `/uploads/${req.file.filename}` : existingImageUrl;
+
+      const allowsOffers = req.body.allowsOffers === 'true' || req.body.allowsOffers === true;
 
       const updatedProduct = await prisma.product.update({
         where: { id: parseInt(id) },
@@ -67,11 +72,13 @@ const ProductController = {
           name,
           description,
           price: parseFloat(price),
-          stock: parseInt(stock, 10),
+          stock: parseInt(stock),
+          imageUrl,
+          allowsOffers,
           status: status || product.status,
           discountPrice: discountPrice ? parseFloat(discountPrice) : null,
-          imageUrl
-        }
+          imageUrl,
+        },
       });
 
       return res.status(200).json(updatedProduct);
@@ -87,13 +94,13 @@ const ProductController = {
       const merchantId = req.userId;
 
       const product = await prisma.product.findFirst({
-        where: { id: parseInt(id), merchantId }
+        where: { id: parseInt(id), merchantId },
       });
 
       if (!product) return res.status(404).json({ error: 'Produto não encontrado. Tente novamente mais tarde!' });
 
       await prisma.product.delete({
-        where: { id: parseInt(id) }
+        where: { id: parseInt(id) },
       });
 
       return res.status(204).send();
@@ -101,7 +108,7 @@ const ProductController = {
       console.error('Erro ao excluir produto:', error);
       return res.status(500).json({ error: 'Erro ao excluir produto. Tente novamente mais tarde!' });
     }
-  }
+  },
 };
 
 module.exports = ProductController;

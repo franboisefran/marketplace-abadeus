@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { 
   LayoutDashboard, ShoppingBag, Store, Users, LogOut,
-  ChevronUp, ShoppingCart, Tags, Settings
+  ChevronUp, ShoppingCart, Tags, Settings, MessageSquare
 } from 'lucide-react';
 import { cn } from "@/lib/utils"; 
 
@@ -24,6 +24,7 @@ const Sidebar = () => {
             { name: 'Produtos', icon: ShoppingBag, path: '/merchant/products' },
             { name: 'Pedidos', icon: ShoppingCart, path: '/merchant/orders' }, 
             { name: 'Perfil da loja', icon: Settings, path: '/merchant/stores' }, 
+            { name: 'Mensagens', icon: MessageSquare, path: '/merchant/chat' }, 
           ]
         }
       ];

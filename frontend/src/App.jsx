@@ -22,6 +22,9 @@ import CartClient from './pages/CartClient';
 import CheckoutClient from './pages/CheckoutClient';
 import OrdersClient from './pages/OrdersClient';
 import ProfileClient from './pages/ProfileClient';
+import ChatClient from './pages/ChatClient';
+import ChatMerchant from './pages/ChatMerchant';
+import PaymentClient from './pages/PaymentClient';
 
 import { Toaster } from 'sonner';
 
@@ -100,18 +103,33 @@ function App() {
                 </DashboardLayout>
               </ProtectedRoute>
             } />
+            <Route path="/merchant/chat" element={
+              <ProtectedRoute allowedRoles={['MERCHANT']}>
+                <ChatMerchant />
+              </ProtectedRoute>
+            } />
 
-            {/* ROTAS EXCLUSIVAS DO CLIENTE LOGADO */}
             {/* ROTAS EXCLUSIVAS DO CLIENTE LOGADO */}
             <Route path="/profile" element={
               <ProtectedRoute allowedRoles={['CLIENT']}>
                 <ProfileClient />
               </ProtectedRoute>
             } />
+            <Route path="/chat" element={
+              <ProtectedRoute allowedRoles={['CLIENT']}>
+                <ChatClient />
+              </ProtectedRoute>
+            } />
 
             <Route path="/checkout" element={
               <ProtectedRoute allowedRoles={['CLIENT']}>
                 <CheckoutClient />
+              </ProtectedRoute>
+            } />
+
+            <Route path="/payment/:orderId" element={
+              <ProtectedRoute allowedRoles={['CLIENT']}>
+                <PaymentClient />
               </ProtectedRoute>
             } />
 

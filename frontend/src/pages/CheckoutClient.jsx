@@ -111,10 +111,15 @@ export default function CheckoutClient() {
     };
 
     try {
-      await api.post('/orders', orderData);
-      clearCart();
-      toast.success('Pedido realizado com sucesso!');
-      navigate('/orders');
+      const response = await api.post('/orders', orderData);
+      toast.success('Pedido realizado! Redirecionando para o pagamento...');
+      const orderId = response.data?.order?.id;
+      if (orderId) {
+        navigate(`/payment/${orderId}`);
+      } else {
+        clearCart();
+        navigate('/orders');
+      }
     } catch (error) {
       console.error('Erro na requisição:', error);
       toast.error(error.response?.data?.error || 'Erro ao processar o pedido. Tente novamente mais tarde!');

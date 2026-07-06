@@ -37,7 +37,12 @@ export function AuthProvider({ children }) {
     return data.user; 
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await authService.logout();
+    } catch (error) {
+      console.error('Erro ao deslogar no backend:', error);
+    }
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     sessionStorage.removeItem('token');

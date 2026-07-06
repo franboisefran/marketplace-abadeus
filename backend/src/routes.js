@@ -9,6 +9,7 @@ const OrderController = require('./controllers/OrderController');
 const HomeController = require('./controllers/HomeController');
 const UserController = require('./controllers/UserController');
 const AdminController = require('./controllers/AdminController');
+const ChatController = require('./controllers/ChatController');
 
 const authMiddleware = require('./middlewares/authMiddleware');
 const roleMiddleware = require('./middlewares/roleMiddleware');
@@ -19,6 +20,8 @@ const upload = require('./middlewares/uploadMiddleware');
 // PUBLIC ROUTES (No token required)
 router.post('/users', validate(registerSchema), AuthController.register);
 router.post('/login', validate(loginSchema), AuthController.login);
+router.post('/refresh-token', AuthController.refresh);
+router.post('/logout', AuthController.logout);
 router.get('/home', HomeController.index);
 router.get('/stores', HomeController.listStores);
 router.get('/products/:id', HomeController.getProductDetails);
@@ -33,6 +36,15 @@ router.get('/products', authMiddleware, (req, res) => {
     userRole: req.userRole 
   });
 });
+
+// CHAT & MESSAGES ROUTES
+router.get('/chat/stream', authMiddleware, ChatController.stream);
+router.post('/chat/conversations', authMiddleware, ChatController.createConversation);
+router.get('/chat/conversations', authMiddleware, ChatController.getConversations);
+router.get('/chat/conversations/:id/messages', authMiddleware, ChatController.getMessages);
+router.post('/chat/conversations/:id/messages', authMiddleware, ChatController.sendMessage);
+router.post('/chat/messages/:id/offer-action', authMiddleware, ChatController.handleOfferAction);
+router.post('/chat/conversations/:id/counter-offer', authMiddleware, ChatController.sendCounterOffer);
 
 // MERCHANT & ADMIN ROUTES
 router.post('/merchant/products', authMiddleware, roleMiddleware(['MERCHANT']), upload.single('image'), ProductController.create);
@@ -57,6 +69,8 @@ router.put('/users/address/:id', authMiddleware, roleMiddleware(['CLIENT']), Use
 router.delete('/users/address/:id', authMiddleware, roleMiddleware(['CLIENT']), UserController.deleteAddress);
 router.post('/orders', authMiddleware, roleMiddleware(['CLIENT']), OrderController.create);
 router.get('/orders/my-orders', authMiddleware, roleMiddleware(['CLIENT']), OrderController.listMyOrders);
+router.get('/orders/:id', authMiddleware, roleMiddleware(['CLIENT']), OrderController.getOrderDetails);
+router.post('/orders/:id/payment', authMiddleware, roleMiddleware(['CLIENT']), OrderController.processPayment);
 router.post('/stores/:id/reviews', authMiddleware, StoreController.addReview);
 
 // ADMIN EXCLUSIVE ROUTES

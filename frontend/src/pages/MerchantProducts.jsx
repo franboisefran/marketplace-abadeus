@@ -91,6 +91,8 @@ const MerchantProducts = () => {
     description: '',
     price: '',
     stock: '',
+    existingImageUrl: '',
+    allowsOffers: false,
     discountPrice: '',
     existingImageUrl: ''
   });
@@ -155,7 +157,7 @@ const MerchantProducts = () => {
   };
 
   const openModalForNew = () => {
-    setFormData({ id: null, name: '', description: '', price: '', stock: '', existingImageUrl: '' });
+    setFormData({ id: null, name: '', description: '', price: '', stock: '', allowsOffers: false, discountPrice: '', existingImageUrl: '' });
     setImageFile(null);
     setPreviewImage('');
     setIsModalOpen(true);
@@ -167,13 +169,20 @@ const MerchantProducts = () => {
       formattedPrice = Number(product.price).toFixed(2).replace('.', ',').replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
     }
 
+    let formattedDiscountPrice = '';
+    if (product.discountPrice !== null && product.discountPrice !== undefined) {
+      formattedDiscountPrice = Number(product.discountPrice).toFixed(2).replace('.', ',').replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
+    }
+
     setFormData({
       id: product.id,
       name: product.name,
       description: product.description || '',
       price: formattedPrice,
       stock: product.stock !== null ? String(product.stock) : '',
-      discountPrice: product.discountPrice || '',
+      existingImageUrl: product.imageUrl || '',
+      allowsOffers: product.allowsOffers || false,
+      discountPrice: formattedDiscountPrice,
       existingImageUrl: product.imageUrl || ''
     });
     setImageFile(null);
@@ -201,12 +210,10 @@ const MerchantProducts = () => {
     
     submitData.append('stock', formData.stock);
     submitData.append('existingImageUrl', formData.existingImageUrl);
+    submitData.append('allowsOffers', formData.allowsOffers);
 
-    if (formData.discountPrice) {
-      submitData.append('discountPrice', formData.discountPrice);
-    } else {
-      submitData.append('discountPrice', ''); 
-    }
+    const apiDiscountPrice = formData.discountPrice ? formData.discountPrice.replace(/\./g, '').replace(',', '.') : '';
+    submitData.append('discountPrice', apiDiscountPrice);
     
     if (imageFile) {
       submitData.append('image', imageFile);
@@ -413,18 +420,30 @@ const MerchantProducts = () => {
                       <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">R$</span>
                         <input 
-                          type="number" 
-                          step="0.01"
-                          min="0"
+                          type="text" 
                           name="discountPrice"
                           value={formData.discountPrice || ''} 
-                          onChange={(e) => setFormData({ ...formData, discountPrice: e.target.value })} 
-                          placeholder="0.00" 
+                          onChange={handleInputChange} 
+                          placeholder="0,00" 
                           className="w-full border border-gray-300 rounded-xl py-3 pl-10 pr-4 focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-gray-50 focus:bg-white font-medium" 
                         />
                       </div>
                       <p className="text-[11px] text-gray-500 mt-1 leading-tight">Em branco = sem oferta</p>
                     </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-2">
+                    <input 
+                      type="checkbox" 
+                      id="allowsOffers"
+                      name="allowsOffers" 
+                      className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer" 
+                      checked={formData.allowsOffers || false} 
+                      onChange={(e) => setFormData({ ...formData, allowsOffers: e.target.checked })} 
+                    />
+                    <label htmlFor="allowsOffers" className="text-sm font-semibold text-gray-700 cursor-pointer select-none">
+                      Permitir ofertas de preço neste produto
+                    </label>
                   </div>
 
                   <div className="w-1/2 pr-2">
