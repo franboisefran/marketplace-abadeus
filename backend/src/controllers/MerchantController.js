@@ -6,6 +6,11 @@ const MerchantController = {
     try {
       const merchantId = req.userId; 
 
+      const user = await prisma.user.findUnique({
+        where: { id: merchantId },
+        select: { name: true }
+      });
+
       const store = await prisma.store.findUnique({
         where: { merchantId }
       });
@@ -122,6 +127,7 @@ const MerchantController = {
       }
 
       return res.status(200).json({
+        merchantName: user?.name || 'Lojista',
         metrics: {
           activeProducts,
           todayOrders,

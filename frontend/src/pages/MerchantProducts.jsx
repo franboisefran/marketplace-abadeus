@@ -341,7 +341,9 @@ const MerchantProducts = () => {
                       </div>
                     </td>
                     <td className="p-4 font-bold text-gray-900">{product.name}</td>
-                    <td className="p-4 text-right font-medium">R$ {Number(product.price).toFixed(2).replace('.', ',')}</td>
+                    <td className="p-4 text-right font-medium">
+                      {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(product.price))}
+                    </td>
                     <td className="p-4 text-right text-gray-600">{product.stock} un.</td>
                     <td className="p-4 text-center">
                       <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${product.status === 'ACTIVE' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-gray-50 text-gray-700 border-gray-200'}`}>

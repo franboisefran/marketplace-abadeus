@@ -22,6 +22,7 @@ const categoryMap = {
 
 export default function HomeClient() {
   const [products, setProducts] = useState([]);
+  const [promotionalProducts, setPromotionalProducts] = useState([]);
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -29,6 +30,7 @@ export default function HomeClient() {
     api.get('/home')
       .then(response => {
         setProducts(response.data.products || []);
+        setPromotionalProducts(response.data.promotionalProducts || []);
         setStores(response.data.stores || []);
         setLoading(false);
       })
@@ -37,8 +39,6 @@ export default function HomeClient() {
         setLoading(false);
       });
   }, []);
-
-  const promotionalProducts = products.filter(product => product.discountPrice !== null && product.discountPrice > 0);
 
   const scrollToSection = (e, id) => {
     e.preventDefault();
@@ -201,16 +201,16 @@ export default function HomeClient() {
                                 {Math.round(((product.price - product.discountPrice) / product.price) * 100)}% OFF
                               </span>
                               <span className="text-xs text-gray-400 line-through font-medium">
-                                R$ {Number(product.price).toFixed(2).replace('.', ',')}
+                                {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(product.price))}
                               </span>
                             </div>
                             <span className="text-lg font-extrabold text-green-600">
-                              R$ {Number(product.discountPrice).toFixed(2).replace('.', ',')}
+                              {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(product.discountPrice))}
                             </span>
                           </div>
                         ) : (
                           <span className="text-lg font-bold text-gray-900">
-                            R$ {Number(product.price).toFixed(2).replace('.', ',')}
+                            {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(product.price))}
                           </span>
                         )}
                       </div>

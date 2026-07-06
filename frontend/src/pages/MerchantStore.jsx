@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
+import { AuthContext } from '../contexts/AuthContext';
 import { Save, Image as ImageIcon, Camera, X, Check, ZoomIn, Bold, Italic, Underline as UnderlineIcon, List, ListOrdered } from 'lucide-react';
 import { toast } from 'sonner';
 import Cropper from 'react-easy-crop';
@@ -124,6 +125,9 @@ const readFile = (file) => {
 // ------------------------------------------------------
 
 const MerchantStore = () => {
+
+  const { user } = useContext(AuthContext);
+
   const [loading, setLoading] = useState(false);
   
   const [logoFile, setLogoFile] = useState(null);
@@ -140,7 +144,7 @@ const MerchantStore = () => {
   const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
 
   const [formData, setFormData] = useState({
-    name: '', description: '', phone: '', address: '',
+    name: user?.name || '', description: '', phone: '', address: '',
     category: '', socialMedia: '', productionTime: '',
     businessHours: '', taxId: '', existingLogoUrl: '', existingBannerUrl: ''
   });
@@ -159,7 +163,7 @@ const MerchantStore = () => {
         const response = await api.get('/merchant/my-store');
         if (response.data) {
           setFormData({
-            name: response.data.name || '',
+            name: response.data.name || user?.name || '',
             description: response.data.description || '',
             phone: formatPhoneNumber(response.data.phone),
             address: response.data.address || '',
@@ -263,7 +267,9 @@ const MerchantStore = () => {
   return (
     <div className="pt-4 pb-12 text-left space-y-8 max-w-7xl mx-auto relative">
       <div className="mb-6">
-        <h1 className="text-3xl font-extrabold text-gray-900">Perfil da loja</h1>
+        <h1 className="text-3xl font-extrabold text-gray-900">
+          Perfil da loja de {user?.name || 'Lojista'}
+        </h1>
         <p className="text-gray-500 mt-1">Personalize a vitrine da sua marca e encante seus clientes</p>
       </div>
 
@@ -325,7 +331,15 @@ const MerchantStore = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="md:col-span-2">
                 <label className="block text-sm font-bold text-gray-700 mb-1">Nome da loja<span className="text-red-500 ml-1">*</span></label>
-                <input name="name" maxLength={100} required className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition-shadow bg-gray-50 focus:bg-white" value={formData.name} onChange={handleInputChange} placeholder="Ex: Confeitaria da Fran" />
+                <input 
+                  name="name" 
+                  maxLength={100} 
+                  required 
+                  className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition-shadow bg-gray-50 focus:bg-white" 
+                  value={formData.name} 
+                  onChange={handleInputChange} 
+                  placeholder={`Ex: Loja de ${user?.name || 'Artesanato'}`} 
+                />
               </div>
               
               <div className="md:col-span-2">

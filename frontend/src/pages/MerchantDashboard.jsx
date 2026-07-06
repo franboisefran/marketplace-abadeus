@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
+import { AuthContext } from '../contexts/AuthContext';
 import { ShoppingCart, Package, Star, TrendingUp, RefreshCw, ShoppingBag } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '../services/api';
@@ -6,12 +7,15 @@ import AttentionCards from "../components/AttentionCards";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const MerchantDashboard = () => {
+
+  const { user } = useContext(AuthContext);
+
   const [dashboardData, setDashboardData] = useState({
     metrics: {
       activeProducts: 0,
       todayOrders: 0,
       averageRating: 0,
-      storeVisits: 0
+      storeVisits: 0,
     },
     orders: [],
     lowStock: [],
@@ -30,8 +34,6 @@ const MerchantDashboard = () => {
     try {
       setIsLoading(true);
       const response = await api.get('/merchant/dashboard');
-
-      console.log("RESPOSTA DA API:", response.data);
       
       setDashboardData(prev => ({
         ...prev,
@@ -70,7 +72,9 @@ const MerchantDashboard = () => {
       
       {/* CABEÇALHO */}
       <div>
-        <h1 className="text-3xl font-extrabold text-gray-900">Minha loja</h1>
+        <h1 className="text-3xl font-extrabold text-gray-900">
+          Olá, {user?.name || 'Lojista'}!
+        </h1>
         <p className="text-gray-500 mt-1">Acompanhe suas vendas e produtos no Marketplace Abadeus</p>
       </div>
 
