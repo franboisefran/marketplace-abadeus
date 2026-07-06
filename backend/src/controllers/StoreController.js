@@ -8,7 +8,7 @@ const StoreController = {
     try {
       const { 
         name, description, category, phone, address, 
-        existingLogoUrl, existingBannerUrl, instagram, productionTime, businessHours 
+        existingLogoUrl, existingBannerUrl, socialMedia, productionTime, businessHours, taxId,
       } = req.body;
       const merchantId = parseInt(req.userId, 10); 
 
@@ -28,11 +28,11 @@ const StoreController = {
         where: { merchantId: merchantId },
         update: {
           name, description, category, phone, address,
-          logoUrl, bannerUrl, instagram, productionTime, businessHours
+          logoUrl, bannerUrl, socialMedia, productionTime, businessHours, taxId,
         },
         create: {
           name, description, category, phone, address,
-          logoUrl, bannerUrl, instagram, productionTime, businessHours,
+          logoUrl, bannerUrl, socialMedia, productionTime, businessHours, taxId,
           merchantId
         }
       });
@@ -47,11 +47,21 @@ const StoreController = {
   async getStore(req, res) {
     try {
       const merchantId = parseInt(req.userId, 10);
-      const store = await prisma.store.findUnique({ where: { merchantId: merchantId } });
-      return res.status(200).json(store || {});
+      const role = req.userRole; 
+
+      let store = await prisma.store.findUnique({ where: { merchantId: merchantId } });
+
+      if (!store) return res.status(200).json({});
+
+      if (role !== 'ADMIN' && store.merchantId !== req.userId) {
+         delete store.taxId; 
+      }
+
+      return res.status(200).json(store);
+
     } catch (error) {
       console.error('Erro ao buscar loja:', error);
-      return res.status(500).json({ error: 'Erro interno ao buscar dados da loja. Tente novamente mais tarde!' });
+      return res.status(500).json({ error: 'Erro interno ao buscar dados da loja.' });
     }
   },
 

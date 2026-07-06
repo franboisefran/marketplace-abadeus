@@ -60,3 +60,12 @@ export const formatUF = (value) => {
   if (!value) return '';
   return value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 2);
 };
+
+export const formatTaxId = (value) => {
+  return value
+    .replace(/\D/g, '')
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d{1,2})$/, '$1-$2')
+    .substring(0, 14);
+};

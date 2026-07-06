@@ -48,7 +48,7 @@ CREATE TABLE "Store" (
     "address" TEXT NOT NULL,
     "logoUrl" TEXT,
     "bannerUrl" TEXT,
-    "instagram" TEXT,
+    "socialMedia" TEXT,
     "productionTime" TEXT,
     "businessHours" TEXT,
     "merchantId" INTEGER NOT NULL,

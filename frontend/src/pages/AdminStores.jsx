@@ -171,7 +171,7 @@ const AdminStores = () => {
                           <div className="text-gray-500 italic mb-3 prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: selectedStore.description }} />
                         )}
                         <div className="flex items-center gap-2"><Phone size={16} /> <strong>Telefone:</strong> {selectedStore.phone || 'N/A'}</div>
-                        <div className="flex items-center gap-2"><AtSign size={16} /> <strong>Instagram:</strong> {selectedStore.instagram || 'N/A'}</div>
+                        <div className="flex items-center gap-2"><AtSign size={16} /> <strong>socialMedia:</strong> {selectedStore.socialMedia || 'N/A'}</div>
                       </div>
                     </div>
                     <div className="bg-blue-50 p-5 rounded-2xl border border-blue-100">

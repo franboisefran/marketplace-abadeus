@@ -126,9 +126,10 @@ model Store {
   address        String
   logoUrl        String?
   bannerUrl      String?
-  instagram      String?
+  socialMedia    String?
   productionTime String?
   businessHours  String?
+  taxId          String?
   
   merchantId     Int      @unique
   merchant       User     @relation(fields: [merchantId], references: [id])

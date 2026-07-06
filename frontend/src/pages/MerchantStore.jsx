@@ -3,7 +3,7 @@ import { Save, Image as ImageIcon, Camera, X, Check, ZoomIn, Bold, Italic, Under
 import { toast } from 'sonner';
 import Cropper from 'react-easy-crop';
 import api from '../services/api';
-import { formatPhoneNumber, stripHtml } from '../utils/formatters';
+import { formatPhoneNumber, stripHtml, formatTaxId } from '../utils/formatters';
 
 // --- IMPORTAÇÕES DO TIPTAP ---
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -102,6 +102,7 @@ const getCroppedImg = async (imageSrc, pixelCrop) => {
     pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height,
     0, 0, pixelCrop.width, pixelCrop.height
   );
+
   
   return new Promise((resolve) => {
     canvas.toBlob((blob) => {
@@ -140,8 +141,8 @@ const MerchantStore = () => {
 
   const [formData, setFormData] = useState({
     name: '', description: '', phone: '', address: '',
-    category: '', instagram: '', productionTime: '',
-    businessHours: '', existingLogoUrl: '', existingBannerUrl: ''
+    category: '', socialMedia: '', productionTime: '',
+    businessHours: '', taxId: '', existingLogoUrl: '', existingBannerUrl: ''
   });
 
   // Limpeza de memória dos previews gerados por cortes
@@ -163,9 +164,10 @@ const MerchantStore = () => {
             phone: formatPhoneNumber(response.data.phone),
             address: response.data.address || '',
             category: response.data.category || '',
-            instagram: response.data.instagram || '',
+            socialMedia: response.data.socialMedia || '',
             productionTime: response.data.productionTime || '',
             businessHours: response.data.businessHours || '',
+            taxId: formatTaxId(response.data.taxId || ''),
             existingLogoUrl: response.data.logoUrl || '',
             existingBannerUrl: response.data.bannerUrl || ''
           });
@@ -183,6 +185,9 @@ const MerchantStore = () => {
     let value = e.target.value;
     if (e.target.name === 'phone') {
       value = formatPhoneNumber(value);
+    }
+    if (e.target.name === 'taxId') {
+      value = formatTaxId(value);
     }
     setFormData({ ...formData, [e.target.name]: value });
   };
@@ -236,9 +241,9 @@ const MerchantStore = () => {
     const cleanData = { 
         ...formData, 
         phone: formData.phone.replace(/\D/g, ''),
-        instagram: formData.instagram.includes('instagram.com') 
-            ? formData.instagram 
-            : formData.instagram ? `https://instagram.com/${formData.instagram.replace('@', '')}` : ''
+        socialMedia: formData.socialMedia.includes('socialMedia.com') 
+            ? formData.socialMedia 
+            : formData.socialMedia ? `https://socialMedia.com/${formData.socialMedia.replace('@', '')}` : ''
     };
     Object.entries(cleanData).forEach(([key, value]) => submitData.append(key, value));
     
@@ -319,7 +324,7 @@ const MerchantStore = () => {
             <h3 className="text-xl font-bold text-gray-900 mb-5 border-b border-gray-100 pb-3">Informações principais</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="md:col-span-2">
-                <label className="block text-sm font-bold text-gray-700 mb-1">Nome da loja</label>
+                <label className="block text-sm font-bold text-gray-700 mb-1">Nome da loja<span className="text-red-500 ml-1">*</span></label>
                 <input name="name" maxLength={100} required className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition-shadow bg-gray-50 focus:bg-white" value={formData.name} onChange={handleInputChange} placeholder="Ex: Confeitaria da Fran" />
               </div>
               
@@ -333,7 +338,7 @@ const MerchantStore = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1">Segmento</label>
+                <label className="block text-sm font-bold text-gray-700 mb-1">Segmento<span className="text-red-500 ml-1">*</span></label>
                 <select name="category" required className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition-shadow bg-gray-50 focus:bg-white cursor-pointer" value={formData.category} onChange={handleInputChange}>
                   <option value="">Selecione uma categoria</option>
                   <option value="FOOD_BEVERAGE">Alimentos e Bebidas</option>
@@ -351,17 +356,17 @@ const MerchantStore = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1">Contato</label>
+                <label className="block text-sm font-bold text-gray-700 mb-1">Contato<span className="text-red-500 ml-1">*</span></label>
                 <input type="tel" name="phone" required pattern="\(\d{2}\) \d{5}-\d{4}" title="(XX) XXXXX-XXXX" className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition-shadow bg-gray-50 focus:bg-white" value={formData.phone} onChange={handleInputChange} placeholder="(48) 99999-9999" />
               </div>
 
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-1">Link da rede social</label>
-                <input type="url" name="instagram" className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition-shadow bg-gray-50 focus:bg-white" value={formData.instagram} onChange={handleInputChange} placeholder="Ex: https://instagram.com/usuario" />
+                <input type="url" name="socialMedia" className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition-shadow bg-gray-50 focus:bg-white" value={formData.socialMedia} onChange={handleInputChange} placeholder="Ex: https://socialMedia.com/usuario" />
               </div>
               
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1">Endereço completo</label>
+                <label className="block text-sm font-bold text-gray-700 mb-1">Endereço completo<span className="text-red-500 ml-1">*</span></label>
                 <input type="text" name="address" maxLength={200} required className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition-shadow bg-gray-50 focus:bg-white" value={formData.address} onChange={handleInputChange} placeholder="Rua, número, bairro, cidade - UF" />
               </div>
             </div>
@@ -379,6 +384,11 @@ const MerchantStore = () => {
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-1">Horário de atendimento</label>
                 <input type="text" name="businessHours" maxLength={100} required className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition-shadow bg-gray-50 focus:bg-white" value={formData.businessHours} onChange={handleInputChange} placeholder="Ex: seg a sex, das 09h às 18h" />
+              </div>
+
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-1">CPF/CNPJ<span className="text-red-500 ml-1">*</span></label>
+                <input type="text" name="taxId" maxLength={18} required className="w-full border border-gray-300 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition-shadow bg-gray-50 focus:bg-white" value={formData.taxId} onChange={handleInputChange} placeholder="000.000.000-00" />
               </div>
             </div>
           </div>
